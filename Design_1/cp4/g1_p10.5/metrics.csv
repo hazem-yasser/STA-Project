@@ -1,0 +1,2 @@
+run,part,strategy,WNS,TNS,setup_fail_ep,WHS,THS,hold_fail_ep,WPWS,TPWS,no_clock_pins,unconstrained_max_pins,crit_slack,crit_datapath_ns,crit_logic_ns,crit_net_ns,crit_levels,crit_start,crit_end,crit_launch_clk,crit_capture_clk,worst_hold_slack
+cp4/g1_p10.5,xc7z020clg484-1,ExplorePostRoutePhysOpt,0.019,0.000,0,0.278,0.000,0,4.750,0.000,0,0,0.019,10.459,5.877,4.582,15,coef_reg[5][1]/C,y_out_reg[12]/D,clk,clk,0.278

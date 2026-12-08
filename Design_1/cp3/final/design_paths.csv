@@ -1,0 +1,5 @@
+scope,type,slack,datapath_ns,logic_ns,net_ns,levels,start,end
+fir,setup,0.631,2.280,0.434,1.846,0,u_fir/s1_reg_reg[3]/CLK,u_fir/s2_reg_reg[1]/A[5]
+fir,hold,0.158,0.324,0.128,0.196,0,u_fir/tap_reg[0][7]/C,u_fir/tap_reg[3][7]_srl3/D
+design,setup,0.291,3.725,0.704,3.021,2,u_meter/acc_reg_reg[31]/C,u_led/led_reg[7]/D
+design,hold,0.122,0.197,0.141,0.056,0,u_sync/s1_reg[3]/C,u_sync/s2_reg[3]/D

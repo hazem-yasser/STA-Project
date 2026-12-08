@@ -1,0 +1,2 @@
+run,part,strategy,WNS,TNS,setup_fail_ep,WHS,THS,hold_fail_ep,WPWS,TPWS,no_clock_pins,unconstrained_max_pins,crit_slack,crit_datapath_ns,crit_logic_ns,crit_net_ns,crit_levels,crit_start,crit_end,crit_launch_clk,crit_capture_clk,worst_hold_slack
+cp3/final,xc7z020clg484-1,Default,0.281,0.000,0,0.049,0.000,0,1.116,0.000,0,0,0.281,4.658,1.076,3.582,5,dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_XSDB_BUS_CONTROLLER/U_RD_ABORT_FLAG/G_NEG_EDGE.flag_reg/C,dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_XSDB_BUS_CONTROLLER/auto_sl_drdy_reg/D,clk_200,clk_200,0.049

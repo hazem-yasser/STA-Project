@@ -1,0 +1,2 @@
+run,part,strategy,WNS,TNS,setup_fail_ep,WHS,THS,hold_fail_ep,WPWS,TPWS,no_clock_pins,unconstrained_max_pins,crit_slack,crit_datapath_ns,crit_logic_ns,crit_net_ns,crit_levels,crit_start,crit_end,crit_launch_clk,crit_capture_clk,worst_hold_slack
+cp3/final,xc7z020clg484-1,Default,-0.147,-0.501,5,0.046,0.000,0,1.116,0.000,0,0,-0.147,5.124,2.866,2.257,8,u_fir/tap_reg[1][1]/C,u_fir/p_reg_reg[1][15]/D,clk_200,clk_200,0.046

@@ -1,0 +1,31 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Tue Dec  8 00:00:12 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_high_fanout_nets -max_nets 10 -file cp2/cp2a/reports/high_fanout.rpt
+| Design       : top
+| Device       : xc7z020
+---------------------------------------------------------------------------------------------
+
+High Fan-out Nets Information
+
+1. Summary
+----------
+
++----------------------------------------+--------+-------------+
+| Net Name                               | Fanout | Driver Type |
++----------------------------------------+--------+-------------+
+| btn_rst_IBUF                           |    202 | IBUF        |
+| u_fir/coef_reg[5][7]_rep__0_n_0        |     74 | FDCE        |
+| u_fir/coef_reg[5][1]_repN_5            |     52 | FDCE        |
+| u_fir/coef_reg[5][7]_rep_n_0_repN      |     51 | FDCE        |
+| u_fir/coef_reg[5][1]_repN_3            |     45 | FDCE        |
+| u_meter/ce4                            |     45 | FDCE        |
+| u_fir/coef_reg[5][7]_repN              |     42 | FDCE        |
+| u_fir/coef_reg[5][1]_repN_4            |     26 | FDCE        |
+| u_fir/coef_reg[5][7]_rep__0_n_0_repN_1 |     26 | FDCE        |
+| u_meter/x_reg[12]                      |     24 | FDCE        |
++----------------------------------------+--------+-------------+
+
+

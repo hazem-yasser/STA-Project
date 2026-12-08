@@ -1,0 +1,2 @@
+run,part,strategy,WNS,TNS,setup_fail_ep,WHS,THS,hold_fail_ep,WPWS,TPWS,no_clock_pins,unconstrained_max_pins,crit_slack,crit_datapath_ns,crit_logic_ns,crit_net_ns,crit_levels,crit_start,crit_end,crit_launch_clk,crit_capture_clk,worst_hold_slack
+cp3/div20,xc7z020clg484-1,Default,4.544,0.000,0,0.057,0.000,0,3.000,0.000,0,0,4.544,15.322,3.452,11.870,13,u_cpu/pc_reg[9]/C,u_ila_0/inst/ila_core_inst/shifted_data_in_reg[7][124]_srl8/D,clk_cpu,clk_cpu,0.057

@@ -1,0 +1,5 @@
+compared 2941 cycles, mismatches 0 (mode-switch windows skipped)
+bypass  v1 y range  -121..   25
+smooth  v1 y range  -120..   19
+sharp   v1 y range   -12..   11
+PASS

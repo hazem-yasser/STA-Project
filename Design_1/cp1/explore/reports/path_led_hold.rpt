@@ -1,0 +1,133 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Mon Dec  7 23:35:21 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_timing -to [get_cells -quiet u_led/led_reg*] -delay_type min -max_paths 3 -nworst 1 -input_pins -file cp1/explore/reports/path_led_hold.rpt
+| Design       : top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack:                    inf
+  Source:                 u_meter/acc_reg_reg[16]/C
+                            (rising edge-triggered cell FDCE clocked by clk_200_unbuf  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_led/led_reg[5]/D
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.384ns  (logic 0.209ns (54.443%)  route 0.175ns (45.557%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_200_unbuf rise edge)
+                                                      0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.698    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     0.748 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.518     1.266    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     1.292 r  u_clk/u_bufg/O
+                         net (fo=211, routed)         0.597     1.889    u_meter/clk_200
+    SLICE_X98Y74         FDCE                                         r  u_meter/acc_reg_reg[16]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X98Y74         FDCE (Prop_fdce_C_Q)         0.164     2.053 r  u_meter/acc_reg_reg[16]/Q
+                         net (fo=11, routed)          0.175     2.228    u_meter/sel0[14]
+    SLICE_X99Y74                                                      r  u_meter/led[5]_i_1/I4
+    SLICE_X99Y74         LUT5 (Prop_lut5_I4_O)        0.045     2.273 r  u_meter/led[5]_i_1/O
+                         net (fo=1, routed)           0.000     2.273    u_led/D[5]
+    SLICE_X99Y74         FDCE                                         r  u_led/led_reg[5]/D
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 u_meter/acc_reg_reg[11]/C
+                            (rising edge-triggered cell FDCE clocked by clk_200_unbuf  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_led/led_reg[0]/D
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.438ns  (logic 0.209ns (47.671%)  route 0.229ns (52.329%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_200_unbuf rise edge)
+                                                      0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.698    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     0.748 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.518     1.266    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     1.292 r  u_clk/u_bufg/O
+                         net (fo=211, routed)         0.600     1.892    u_meter/clk_200
+    SLICE_X98Y72         FDCE                                         r  u_meter/acc_reg_reg[11]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X98Y72         FDCE (Prop_fdce_C_Q)         0.164     2.056 r  u_meter/acc_reg_reg[11]/Q
+                         net (fo=7, routed)           0.229     2.285    u_meter/sel0[9]
+    SLICE_X97Y71                                                      r  u_meter/led[0]_i_1/I4
+    SLICE_X97Y71         LUT5 (Prop_lut5_I4_O)        0.045     2.330 r  u_meter/led[0]_i_1/O
+                         net (fo=1, routed)           0.000     2.330    u_led/D[0]
+    SLICE_X97Y71         FDCE                                         r  u_led/led_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 u_meter/acc_reg_reg[13]/C
+                            (rising edge-triggered cell FDCE clocked by clk_200_unbuf  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_led/led_reg[1]/D
+  Path Group:             (none)
+  Path Type:              Min at Fast Process Corner
+  Data Path Delay:        0.450ns  (logic 0.209ns (46.469%)  route 0.241ns (53.531%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_200_unbuf rise edge)
+                                                      0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.698    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     0.748 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.518     1.266    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     1.292 r  u_clk/u_bufg/O
+                         net (fo=211, routed)         0.598     1.890    u_meter/clk_200
+    SLICE_X98Y73         FDCE                                         r  u_meter/acc_reg_reg[13]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X98Y73         FDCE (Prop_fdce_C_Q)         0.164     2.054 r  u_meter/acc_reg_reg[13]/Q
+                         net (fo=9, routed)           0.241     2.295    u_meter/sel0[11]
+    SLICE_X96Y71                                                      r  u_meter/led[1]_i_1/I0
+    SLICE_X96Y71         LUT6 (Prop_lut6_I0_O)        0.045     2.340 r  u_meter/led[1]_i_1/O
+                         net (fo=1, routed)           0.000     2.340    u_led/D[1]
+    SLICE_X96Y71         FDCE                                         r  u_led/led_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+
+
+

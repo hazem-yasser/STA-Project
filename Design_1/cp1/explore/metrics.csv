@@ -1,0 +1,2 @@
+run,part,strategy,WNS,TNS,setup_fail_ep,WHS,THS,hold_fail_ep,WPWS,TPWS,no_clock_pins,unconstrained_max_pins,crit_slack,crit_datapath_ns,crit_logic_ns,crit_net_ns,crit_levels,crit_start,crit_end,crit_launch_clk,crit_capture_clk,worst_hold_slack
+cp1/explore,xc7z020clg484-1,Explore,-4.737,-145.105,45,0.164,0.000,0,2.000,0.000,8,16,-4.737,9.673,5.762,3.911,15,u_fir/tap_reg[2][0]_replica_2/C,u_fir/y_out_reg[11]/D,clk_200_unbuf,clk_200_unbuf,0.164

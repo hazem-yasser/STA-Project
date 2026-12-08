@@ -1,0 +1,321 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Tue Dec  8 00:00:07 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_timing -group **async_default** -delay_type min_max -max_paths 5 -input_pins -file cp2/cp2a/reports/timing_recovery_removal.rpt
+| Design       : top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             1.661ns  (arrival time - required time)
+  Source:                 btn_rst
+                            (input port clocked by v_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_led/led_reg[4]/CLR
+                            (removal check against rising-edge clock clk_led  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Slow Process Corner)
+  Requirement:            0.000ns  (clk_led rise@0.000ns - v_clk rise@0.000ns)
+  Data Path Delay:        9.448ns  (logic 1.270ns (13.445%)  route 8.178ns (86.555%))
+  Logic Levels:           1  (IBUF=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        8.107ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    8.107ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock v_clk rise edge)      0.000     0.000 r  
+                         ideal clock network latency
+                                                      0.000     0.000    
+                         input delay                  0.500     0.500    
+    R16                                               0.000     0.500 f  btn_rst (IN)
+                         net (fo=0)                   0.000     0.500    btn_rst
+    R16                                                               f  btn_rst_IBUF_inst/I
+    R16                  IBUF (Prop_ibuf_I_O)         1.270     1.770 f  btn_rst_IBUF_inst/O
+                         net (fo=202, routed)         8.178     9.948    u_led/AR[0]
+    SLICE_X100Y51        FDCE                                         f  u_led/led_reg[4]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_led rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         1.490     1.490 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           1.285     2.775    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.088     2.863 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.855     4.718    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.101     4.819 r  u_clk/u_bufg/O
+                         net (fo=194, routed)         1.786     6.605    u_led/CLK
+    SLICE_X99Y59                                                      r  u_led/div_reg_reg[1]/C
+    SLICE_X99Y59         FDCE (Prop_fdce_C_Q)         0.419     7.024 r  u_led/div_reg_reg[1]/Q
+                         net (fo=9, routed)           1.083     8.107    u_led/clk_led
+    SLICE_X100Y51        FDCE                                         r  u_led/led_reg[4]/C
+                         clock pessimism              0.000     8.107    
+                         clock uncertainty            0.160     8.268    
+    SLICE_X100Y51        FDCE (Remov_fdce_C_CLR)      0.020     8.288    u_led/led_reg[4]
+  -------------------------------------------------------------------
+                         required time                         -8.288    
+                         arrival time                           9.948    
+  -------------------------------------------------------------------
+                         slack                                  1.661    
+
+Slack (MET) :             1.661ns  (arrival time - required time)
+  Source:                 btn_rst
+                            (input port clocked by v_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_led/led_reg[6]/CLR
+                            (removal check against rising-edge clock clk_led  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Slow Process Corner)
+  Requirement:            0.000ns  (clk_led rise@0.000ns - v_clk rise@0.000ns)
+  Data Path Delay:        9.448ns  (logic 1.270ns (13.445%)  route 8.178ns (86.555%))
+  Logic Levels:           1  (IBUF=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        8.107ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    8.107ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock v_clk rise edge)      0.000     0.000 r  
+                         ideal clock network latency
+                                                      0.000     0.000    
+                         input delay                  0.500     0.500    
+    R16                                               0.000     0.500 f  btn_rst (IN)
+                         net (fo=0)                   0.000     0.500    btn_rst
+    R16                                                               f  btn_rst_IBUF_inst/I
+    R16                  IBUF (Prop_ibuf_I_O)         1.270     1.770 f  btn_rst_IBUF_inst/O
+                         net (fo=202, routed)         8.178     9.948    u_led/AR[0]
+    SLICE_X100Y51        FDCE                                         f  u_led/led_reg[6]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_led rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         1.490     1.490 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           1.285     2.775    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.088     2.863 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.855     4.718    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.101     4.819 r  u_clk/u_bufg/O
+                         net (fo=194, routed)         1.786     6.605    u_led/CLK
+    SLICE_X99Y59                                                      r  u_led/div_reg_reg[1]/C
+    SLICE_X99Y59         FDCE (Prop_fdce_C_Q)         0.419     7.024 r  u_led/div_reg_reg[1]/Q
+                         net (fo=9, routed)           1.083     8.107    u_led/clk_led
+    SLICE_X100Y51        FDCE                                         r  u_led/led_reg[6]/C
+                         clock pessimism              0.000     8.107    
+                         clock uncertainty            0.160     8.268    
+    SLICE_X100Y51        FDCE (Remov_fdce_C_CLR)      0.020     8.288    u_led/led_reg[6]
+  -------------------------------------------------------------------
+                         required time                         -8.288    
+                         arrival time                           9.948    
+  -------------------------------------------------------------------
+                         slack                                  1.661    
+
+Slack (MET) :             1.661ns  (arrival time - required time)
+  Source:                 btn_rst
+                            (input port clocked by v_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_led/led_reg[7]/CLR
+                            (removal check against rising-edge clock clk_led  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Slow Process Corner)
+  Requirement:            0.000ns  (clk_led rise@0.000ns - v_clk rise@0.000ns)
+  Data Path Delay:        9.448ns  (logic 1.270ns (13.445%)  route 8.178ns (86.555%))
+  Logic Levels:           1  (IBUF=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        8.107ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    8.107ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock v_clk rise edge)      0.000     0.000 r  
+                         ideal clock network latency
+                                                      0.000     0.000    
+                         input delay                  0.500     0.500    
+    R16                                               0.000     0.500 f  btn_rst (IN)
+                         net (fo=0)                   0.000     0.500    btn_rst
+    R16                                                               f  btn_rst_IBUF_inst/I
+    R16                  IBUF (Prop_ibuf_I_O)         1.270     1.770 f  btn_rst_IBUF_inst/O
+                         net (fo=202, routed)         8.178     9.948    u_led/AR[0]
+    SLICE_X100Y51        FDCE                                         f  u_led/led_reg[7]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_led rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         1.490     1.490 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           1.285     2.775    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.088     2.863 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.855     4.718    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.101     4.819 r  u_clk/u_bufg/O
+                         net (fo=194, routed)         1.786     6.605    u_led/CLK
+    SLICE_X99Y59                                                      r  u_led/div_reg_reg[1]/C
+    SLICE_X99Y59         FDCE (Prop_fdce_C_Q)         0.419     7.024 r  u_led/div_reg_reg[1]/Q
+                         net (fo=9, routed)           1.083     8.107    u_led/clk_led
+    SLICE_X100Y51        FDCE                                         r  u_led/led_reg[7]/C
+                         clock pessimism              0.000     8.107    
+                         clock uncertainty            0.160     8.268    
+    SLICE_X100Y51        FDCE (Remov_fdce_C_CLR)      0.020     8.288    u_led/led_reg[7]
+  -------------------------------------------------------------------
+                         required time                         -8.288    
+                         arrival time                           9.948    
+  -------------------------------------------------------------------
+                         slack                                  1.661    
+
+Slack (MET) :             1.682ns  (arrival time - required time)
+  Source:                 btn_rst
+                            (input port clocked by v_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_led/led_reg[2]/CLR
+                            (removal check against rising-edge clock clk_led  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Slow Process Corner)
+  Requirement:            0.000ns  (clk_led rise@0.000ns - v_clk rise@0.000ns)
+  Data Path Delay:        9.116ns  (logic 1.270ns (13.936%)  route 7.845ns (86.064%))
+  Logic Levels:           1  (IBUF=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        7.806ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    7.806ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock v_clk rise edge)      0.000     0.000 r  
+                         ideal clock network latency
+                                                      0.000     0.000    
+                         input delay                  0.500     0.500    
+    R16                                               0.000     0.500 f  btn_rst (IN)
+                         net (fo=0)                   0.000     0.500    btn_rst
+    R16                                                               f  btn_rst_IBUF_inst/I
+    R16                  IBUF (Prop_ibuf_I_O)         1.270     1.770 f  btn_rst_IBUF_inst/O
+                         net (fo=202, routed)         7.845     9.616    u_led/AR[0]
+    SLICE_X99Y54         FDCE                                         f  u_led/led_reg[2]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_led rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         1.490     1.490 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           1.285     2.775    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.088     2.863 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.855     4.718    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.101     4.819 r  u_clk/u_bufg/O
+                         net (fo=194, routed)         1.786     6.605    u_led/CLK
+    SLICE_X99Y59                                                      r  u_led/div_reg_reg[1]/C
+    SLICE_X99Y59         FDCE (Prop_fdce_C_Q)         0.419     7.024 r  u_led/div_reg_reg[1]/Q
+                         net (fo=9, routed)           0.782     7.806    u_led/clk_led
+    SLICE_X99Y54         FDCE                                         r  u_led/led_reg[2]/C
+                         clock pessimism              0.000     7.806    
+                         clock uncertainty            0.160     7.966    
+    SLICE_X99Y54         FDCE (Remov_fdce_C_CLR)     -0.033     7.933    u_led/led_reg[2]
+  -------------------------------------------------------------------
+                         required time                         -7.933    
+                         arrival time                           9.616    
+  -------------------------------------------------------------------
+                         slack                                  1.682    
+
+Slack (MET) :             1.849ns  (arrival time - required time)
+  Source:                 btn_rst
+                            (input port clocked by v_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_led/led_reg[5]/CLR
+                            (removal check against rising-edge clock clk_led  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Slow Process Corner)
+  Requirement:            0.000ns  (clk_led rise@0.000ns - v_clk rise@0.000ns)
+  Data Path Delay:        9.207ns  (logic 1.270ns (13.797%)  route 7.937ns (86.203%))
+  Logic Levels:           1  (IBUF=1)
+  Input Delay:            0.500ns
+  Clock Path Skew:        7.731ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    7.731ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+  Clock Uncertainty:      0.160ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Discrete Jitter          (DJ):    0.113ns
+    Phase Error              (PE):    0.099ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock v_clk rise edge)      0.000     0.000 r  
+                         ideal clock network latency
+                                                      0.000     0.000    
+                         input delay                  0.500     0.500    
+    R16                                               0.000     0.500 f  btn_rst (IN)
+                         net (fo=0)                   0.000     0.500    btn_rst
+    R16                                                               f  btn_rst_IBUF_inst/I
+    R16                  IBUF (Prop_ibuf_I_O)         1.270     1.770 f  btn_rst_IBUF_inst/O
+                         net (fo=202, routed)         7.937     9.707    u_led/AR[0]
+    SLICE_X99Y56         FDCE                                         f  u_led/led_reg[5]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_led rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         1.490     1.490 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           1.285     2.775    u_clk/clk_100
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.088     2.863 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.855     4.718    u_clk/clk_200_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.101     4.819 r  u_clk/u_bufg/O
+                         net (fo=194, routed)         1.786     6.605    u_led/CLK
+    SLICE_X99Y59                                                      r  u_led/div_reg_reg[1]/C
+    SLICE_X99Y59         FDCE (Prop_fdce_C_Q)         0.419     7.024 r  u_led/div_reg_reg[1]/Q
+                         net (fo=9, routed)           0.707     7.731    u_led/clk_led
+    SLICE_X99Y56         FDCE                                         r  u_led/led_reg[5]/C
+                         clock pessimism              0.000     7.731    
+                         clock uncertainty            0.160     7.892    
+    SLICE_X99Y56         FDCE (Remov_fdce_C_CLR)     -0.033     7.859    u_led/led_reg[5]
+  -------------------------------------------------------------------
+                         required time                         -7.859    
+                         arrival time                           9.707    
+  -------------------------------------------------------------------
+                         slack                                  1.849    
+
+
+
+

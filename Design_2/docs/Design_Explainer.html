@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design_2 Explainer: Single-Cycle RISC-V on the ZedBoard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cobalt:#1240e0;--bg:#ffffff;--ink:#0d1330;--mute:#545b75;--zone:#eef2ff;--line:#c8d1ee;
+  --accent:#1240e0;--red:#c8142a;--redbg:#fdecee;--wire:#8a93b0;--blk:#ffffff;--code:#f6f8ff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0c1020;--ink:#e6eafa;--mute:#a0a8c6;--zone:#151c36;--line:#2c365e;
+    --accent:#86a2ff;--red:#ff6372;--redbg:#3a1420;--wire:#65708f;--blk:#10162c;--code:#10162c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0c1020;--ink:#e6eafa;--mute:#a0a8c6;--zone:#151c36;--line:#2c365e;
+  --accent:#86a2ff;--red:#ff6372;--redbg:#3a1420;--wire:#65708f;--blk:#10162c;--code:#10162c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,46px);margin:0 0 10px}
+h2{font-size:clamp(23px,3vw,31px);margin:0 0 10px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--accent)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+code{background:var(--zone);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--accent);padding:10px 12px;margin:6px 0 12px;overflow-x:auto;line-height:1.45;white-space:pre}
+pre.bad{border-left-color:var(--red)}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 0}
+.lbl.r{color:var(--red)}
+.band{padding:clamp(26px,4vw,52px) max(4vw,14px)}
+.zone{background:var(--zone)}
+.wrap{max-width:1180px;margin:0 auto}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+
+/* title strip */
+.strip{background:#1240e0;color:#fff;padding:clamp(22px,3.5vw,40px) max(4vw,14px) clamp(20px,3vw,30px)}
+.strip .wrap{display:grid;gap:6px}
+.strip .kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:600}
+.strip p{max-width:70ch;margin:0;opacity:.95}
+.strip .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border:1.5px solid var(--accent);background:var(--bg);color:var(--accent);font:600 15px/1.2 Inter,system-ui,sans-serif;border-radius:6px;cursor:pointer}
+.btn:hover{background:var(--zone)}
+.btn[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.strip .btn{border-color:#fff;background:transparent;color:#fff}
+.strip .btn:hover{background:rgba(255,255,255,.15)}
+:focus-visible{outline:3px solid #f5a400;outline-offset:2px}
+.strip :focus-visible{outline-color:#ffd23f}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 18px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line);font-size:15px}
+nav.toc a{color:var(--ink);text-decoration:none;padding:10px 0;min-height:44px;display:inline-flex;align-items:center}
+nav.toc a:hover{color:var(--accent);text-decoration:underline}
+
+/* header facts */
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0}
+.facts div{background:var(--bg);padding:10px 12px}
+.facts b{display:block;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:20px}
+.facts span{font-size:13.5px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.tscroll{overflow-x:auto}
+.board{border:1px solid var(--line);background:var(--bg);padding:14px 16px;border-radius:8px}
+.board h3{margin-bottom:10px}
+.leds{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.led{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--zone);display:grid;place-items:center;font-size:10.5px;color:var(--mute)}
+.led.on{background:#2fbf4a;border-color:#1f8a33;color:#fff;box-shadow:0 0 10px #2fbf4a}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+.out{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+
+/* datapath */
+.selrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dp{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px}
+.dp svg{display:block;width:100%;height:auto}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+svg .t{font-size:15px;font-weight:600}
+svg .s{font-size:12px;fill:var(--mute)}
+svg .pin{font-size:11.5px;fill:var(--mute)}
+.blk rect,.blk polygon{fill:var(--blk);stroke:var(--ink);stroke-width:1.6}
+.blk.mux polygon,.blk.mux rect{fill:var(--zone)}
+.wire{fill:none;stroke:var(--wire);stroke-width:2;stroke-linejoin:round}
+.wire.ctl{stroke-dasharray:5 4;stroke-width:1.4}
+.wire.clkw{stroke-dasharray:3 3}
+#dpsvg .blk,#dpsvg .wire{transition:opacity .25s}
+#dpsvg.sel .blk:not(.on),#dpsvg.sel .wire:not(.on){opacity:.16}
+#dpsvg .wire.on{stroke:var(--accent);stroke-width:3.4;stroke-dasharray:9 6;animation:flow 1s linear infinite}
+#dpsvg .wire.ctl.on{stroke-width:1.8}
+#dpsvg .blk.on rect,#dpsvg .blk.on polygon{stroke:var(--accent);stroke-width:2.6}
+@keyframes flow{to{stroke-dashoffset:-15}}
+.pm circle{fill:var(--red)}
+.pm text{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle}
+.pm:focus{outline:none}
+.pm:focus-visible circle{stroke:#f5a400;stroke-width:4}
+.pm:hover circle{stroke:var(--ink);stroke-width:2}
+.explain{margin-top:12px;border-left:4px solid var(--accent);background:var(--zone);padding:12px 14px;border-radius:0 6px 6px 0}
+.explain h3{margin:0 0 4px}
+.chain{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center;margin:8px 0 4px;font-size:14px}
+.chain span{background:var(--bg);border:1px solid var(--line);padding:3px 8px;border-radius:4px}
+.chain i{font-style:normal;color:var(--mute);padding:0 3px}
+.callout{border:2px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:16px}
+.callout b{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:26px;height:0;border-top:3px solid var(--accent)}
+.sw.d{border-top:2px dashed var(--wire)}
+.dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700}
+
+/* problems */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;margin-top:16px}
+.card{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:8px;padding:14px 16px}
+.card h3{display:flex;gap:10px;align-items:center}
+.num{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:700 15px/1 Inter,sans-serif}
+.vv{background:var(--redbg);border-radius:6px;padding:8px 10px;margin:6px 0 10px;font-size:14.5px}
+.vv ul{margin:4px 0 0;padding-left:18px}
+.fixtag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--accent);border:1.5px solid var(--accent);border-radius:20px;padding:1px 9px;margin-left:4px}
+.card:target{box-shadow:0 0 0 3px var(--red)}
+
+/* clock period */
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cp{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px}
+.cp svg{display:block;width:100%;height:auto}
+.cp .ax{stroke:var(--mute);stroke-width:1}
+.cp .clkline{fill:none;stroke:var(--ink);stroke-width:2.2}
+.cp .edge{stroke:var(--mute);stroke-dasharray:4 4;stroke-width:1.2}
+.cp .bar{fill:var(--accent)}
+.cp .over{fill:var(--red)}
+.cp .stp{transition:opacity .35s}
+.cp .stp.hide{opacity:0}
+.cp #cursor{transition:transform .6s ease}
+.stepmsg{min-height:3.2em;border-left:4px solid var(--accent);background:var(--zone);padding:10px 12px;border-radius:0 6px 6px 0;margin-top:8px}
+.stepmsg.r{border-left-color:var(--red)}
+
+/* verify */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}
+.flow div{flex:1 1 170px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14.5px}
+.flow b{display:block;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:16px}
+.pass{color:#178a3a;font-weight:600}
+:root[data-theme=dark] .pass{color:#5bd47e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pass{color:#5bd47e}}
+footer{font-size:13.5px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){
+  #dpsvg .wire.on{animation:none;stroke-dasharray:none}
+  .cp #cursor,.cp .stp,#dpsvg .blk,#dpsvg .wire{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="strip">
+  <div class="wrap">
+    <div class="row">
+      <div class="kicker">STA Project · Design_2 · ZedBoard xc7z020clg484-1 · Vivado 2019.1</div>
+      <button class="btn" id="themeBtn" type="button" aria-label="Switch colour theme">Theme: auto</button>
+    </div>
+    <h1>A single-cycle RISC-V CPU, and why its clock is slow</h1>
+    <p>A small RISC-V CPU (31 RV32I instructions) that finishes every instruction in <b>one clock cycle</b>. It runs a Fibonacci program on the ZedBoard. We planted six timing problems in it, found them with static timing analysis (STA), and fixed them.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#board">1 · The board</a>
+  <a href="#datapath">2 · Datapath</a>
+  <a href="#problems">3 · Six problems</a>
+  <a href="#period">4 · One clock period</a>
+  <a href="#versions">5 · Versions</a>
+  <a href="#verify">6 · Verification</a>
+</nav>
+
+<main>
+<!-- 1. BOARD -->
+<section class="band" id="board">
+  <div class="wrap grid2">
+    <div>
+      <h2>1 · What the board does</h2>
+      <p>You set a number <b>n</b> on switches SW4..SW0. The CPU computes the Fibonacci numbers up to fib(n), stores the table in data memory, loads fib(n) back with <code>LW</code>, and writes its low 8 bits to the LEDs. Then it waits a short time and starts again, so changing the switches changes the LEDs.</p>
+      <div class="tscroll">
+      <table>
+        <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>SW4..SW0</td><td>input <b>n</b> (0 to 31)</td></tr>
+          <tr><td>SW7</td><td><b>1 = run</b> (one instruction every clock), <b>0 = step</b></td></tr>
+          <tr><td>BTNC</td><td>in step mode: run <b>one instruction</b> per press</td></tr>
+          <tr><td>SW6..SW5</td><td>LED view: <code>00</code> program output · <code>01</code> PC[9:2] · <code>10</code> ALU result[7:0] · <code>11</code> instruction[31:24]</td></tr>
+          <tr><td>BTND</td><td>reset</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="facts">
+        <div><b>31</b><span>instructions: LUI AUIPC JAL JALR, 6 branches, LW SW, 9 I-type ALU, 10 R-type</span></div>
+        <div><b>1 cycle</b><span>per instruction: fetch, decode, read, ALU, memory, write-back</span></div>
+        <div><b>1 KB + 1 KB</b><span>instruction ROM and data memory (256 words each)</span></div>
+      </div>
+      <p class="small mute">Not supported on purpose: byte and half-word loads/stores (LB, LH, LBU, LHU, SB, SH), FENCE, ECALL/EBREAK and CSRs. This keeps the memory word-only and simple. Memory-mapped I/O: address bit 31 = 1. <code>0x8000_0000</code> = LED register (write), <code>0x8000_0004</code> = switches (read).</p>
+    </div>
+    <div class="board" aria-labelledby="simTitle">
+      <h3 id="simTitle">Try it: what the LEDs show (view 00, run mode)</h3>
+      <label for="nIn" class="small">n on SW4..SW0: <b id="nVal">10</b> <span class="mute" id="nBin">(01010)</span></label>
+      <input type="range" id="nIn" min="0" max="31" value="10">
+      <div class="out" id="fibOut">fib(10) = 55 → LEDs = 0x37</div>
+      <div class="leds" id="leds" aria-label="LED7 to LED0"></div>
+      <p class="small mute" style="margin-top:8px">Computed in your browser the same way as <code>sw/demo.s</code>: only the low 8 bits of fib(n) reach the LEDs (LD7 on the left).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. DATAPATH -->
+<section class="band zone" id="datapath">
+  <div class="wrap">
+    <h2>2 · The datapath: one instruction, one clock cycle</h2>
+    <p>Everything between two rising clock edges is combinational logic. Only the PC, the register file write and the memory write wait for the clock edge. Pick an instruction to see which blocks and wires it uses. Red numbers mark where the six planted problems live; click one to jump to its card.</p>
+    <div class="selrow" role="group" aria-label="Instruction type">
+      <button class="btn" type="button" data-i="none" aria-pressed="true">All blocks</button>
+      <button class="btn" type="button" data-i="add" aria-pressed="false">R-type ADD</button>
+      <button class="btn" type="button" data-i="addi" aria-pressed="false">I-type ADDI</button>
+      <button class="btn" type="button" data-i="lw" aria-pressed="false">LW</button>
+      <button class="btn" type="button" data-i="sw" aria-pressed="false">SW</button>
+      <button class="btn" type="button" data-i="beq" aria-pressed="false">BEQ</button>
+      <button class="btn" type="button" data-i="jal" aria-pressed="false">JAL</button>
+      <button class="btn" type="button" data-i="lui" aria-pressed="false">LUI</button>
+    </div>
+
+    <div class="dp">
+    <svg id="dpsvg" viewBox="0 0 960 600" role="img" aria-labelledby="dpT dpD">
+      <title id="dpT">Single-cycle RISC-V datapath</title>
+      <desc id="dpD">PC feeds the instruction ROM. The instruction goes to control, the immediate generator and the register file. Register values and the immediate go through A and B muxes into the ALU. The ALU result goes to data memory and the write-back mux, which writes the register file. A branch comparator and two adders (PC+4, PC+imm) feed the next-PC mux that updates the PC.</desc>
+      <defs>
+        <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="context-stroke"/></marker>
+      </defs>
+
+      <!-- wires (drawn first, under blocks) -->
+      <path id="w-ctrl" class="wire ctl" d="M470,72 H873 V240 M512,72 V215 M600,72 V232 M755,72 V220"/>
+      <path id="w-clk" class="wire clkw" d="M65,178 V250"/>
+      <path id="w-npc" class="wire" d="M37,440 V330" marker-end="url(#ar)"/>
+      <path id="w-pc-imem" class="wire" d="M90,290 H130" marker-end="url(#ar)"/>
+      <path id="w-pc-4" class="wire" d="M75,330 V405 H125 V430" marker-end="url(#ar)"/>
+      <path id="w-pc-imm" class="wire" d="M75,330 V405 H215 V490" marker-end="url(#ar)"/>
+      <path id="w-4-npc" class="wire" d="M90,447 H50" marker-end="url(#ar)"/>
+      <path id="w-imm-npc" class="wire" d="M180,507 H50" marker-end="url(#ar)"/>
+      <path id="w-alu-npc" class="wire" d="M650,300 V548 H50" marker-end="url(#ar)"/>
+      <path id="w-take" class="wire ctl" d="M590,470 V582 H37 V560" marker-end="url(#ar)"/>
+      <path id="w-ictrl" class="wire" d="M240,290 H270 V72 H300" marker-end="url(#ar)"/>
+      <path id="w-rs1f" class="wire" d="M270,240 H320" marker-end="url(#ar)"/>
+      <path id="w-rs2f" class="wire" d="M270,270 H320" marker-end="url(#ar)"/>
+      <path id="w-rdf" class="wire" d="M270,300 H320" marker-end="url(#ar)"/>
+      <path id="w-iimm" class="wire" d="M270,290 V458 H320" marker-end="url(#ar)"/>
+      <path id="w-rs1" class="wire" d="M450,235 H500" marker-end="url(#ar)"/>
+      <path id="w-rs2" class="wire" d="M450,330 H500" marker-end="url(#ar)"/>
+      <path id="w-pca" class="wire" d="M486,255 H500"/>
+      <path id="w-zero" class="wire" d="M486,275 H500"/>
+      <path id="w-a" class="wire" d="M524,255 H560" marker-end="url(#ar)"/>
+      <path id="w-b" class="wire" d="M524,350 H560" marker-end="url(#ar)"/>
+      <path id="w-imm-b" class="wire" d="M420,430 V412 H494 V370 H500" marker-end="url(#ar)"/>
+      <path id="w-imm-add" class="wire" d="M320,475 H285 V507 H250" marker-end="url(#ar)"/>
+      <path id="w-rs1-cmp" class="wire" d="M450,235 H462 V435 H540" marker-end="url(#ar)"/>
+      <path id="w-rs2-cmp" class="wire" d="M450,330 H470 V455 H540" marker-end="url(#ar)"/>
+      <path id="w-rs2-mem" class="wire" d="M450,330 H478 V395 H675 V340 H690" marker-end="url(#ar)"/>
+      <path id="w-alu" class="wire" d="M640,300 H650"/>
+      <path id="w-alu-mem" class="wire" d="M650,300 H670 V260 H690" marker-end="url(#ar)"/>
+      <path id="w-alu-wb" class="wire" d="M650,300 V205 H845 V260 H860" marker-end="url(#ar)"/>
+      <path id="w-mem-wb" class="wire" d="M820,300 H860" marker-end="url(#ar)"/>
+      <path id="w-pc4-wb" class="wire" d="M830,340 H860" marker-end="url(#ar)"/>
+      <path id="w-wb-rf" class="wire" d="M886,300 H920 V190 H385 V210" marker-end="url(#ar)"/>
+      <path id="w-io" class="wire" d="M765,470 V380" marker-end="url(#ar)"/>
+
+      <!-- wire labels -->
+      <text class="pin" x="478" y="250" text-anchor="end">PC</text>
+      <text class="pin" x="482" y="279" text-anchor="end">0</text>
+      <text class="pin" x="845" y="358" text-anchor="middle">PC+4</text>
+      <text class="pin" x="655" y="185">write data</text>
+      <text class="pin" x="700" y="200">ALU result (bypass)</text>
+      <text class="pin" x="600" y="597">take branch?</text>
+      <text class="pin" x="560" y="68">control signals (dashed)</text>
+      <text class="pin" x="664" y="563">JALR target</text>
+
+      <!-- blocks -->
+      <g id="b-clk" class="blk"><rect x="14" y="122" width="102" height="56" rx="4"/><text class="t" x="65" y="146" text-anchor="middle" style="font-size:13px">clock + reset</text><text class="s" x="65" y="164" text-anchor="middle">clk_rst · top</text></g>
+      <g id="b-pc" class="blk"><rect x="30" y="250" width="60" height="80" rx="3"/><text class="t" x="60" y="295" text-anchor="middle">PC</text><path d="M30,318 l8,6 l-8,6" fill="none" stroke="currentColor" style="stroke:var(--ink)"/></g>
+      <g id="b-imem" class="blk"><rect x="130" y="230" width="110" height="120" rx="3"/><text class="t" x="185" y="282" text-anchor="middle">Instruction</text><text class="t" x="185" y="300" text-anchor="middle">ROM</text><text class="s" x="185" y="320" text-anchor="middle">256 × 32</text></g>
+      <g id="b-ctrl" class="blk"><rect x="300" y="40" width="170" height="64" rx="3"/><text class="t" x="385" y="70" text-anchor="middle">Control</text><text class="s" x="385" y="90" text-anchor="middle">decoder</text></g>
+      <g id="b-rf" class="blk"><rect x="320" y="210" width="130" height="170" rx="3"/><text class="t" x="385" y="288" text-anchor="middle">Register</text><text class="t" x="385" y="306" text-anchor="middle">file</text><text class="s" x="385" y="326" text-anchor="middle">32 × 32 LUTRAM</text><text class="pin" x="325" y="236">rs1</text><text class="pin" x="325" y="266">rs2</text><text class="pin" x="325" y="314">rd</text><text class="pin" x="445" y="231" text-anchor="end">rd1</text><text class="pin" x="445" y="346" text-anchor="end">rd2</text></g>
+      <g id="b-imm" class="blk"><rect x="320" y="430" width="130" height="56" rx="3"/><text class="t" x="385" y="455" text-anchor="middle">Immediate</text><text class="s" x="385" y="474" text-anchor="middle">imm_gen</text></g>
+      <g id="b-amux" class="blk mux"><polygon points="500,215 524,225 524,285 500,295"/><text class="pin" x="512" y="210" text-anchor="middle">A</text></g>
+      <g id="b-bmux" class="blk mux"><polygon points="500,315 524,325 524,375 500,385"/><text class="pin" x="512" y="398" text-anchor="middle">B</text></g>
+      <g id="b-alu" class="blk"><polygon points="560,215 640,250 640,350 560,385 560,315 576,300 560,285"/><text class="t" x="610" y="305" text-anchor="middle">ALU</text></g>
+      <g id="b-cmp" class="blk"><rect x="540" y="420" width="100" height="50" rx="3"/><text class="t" x="590" y="441" text-anchor="middle" style="font-size:13.5px">Branch</text><text class="t" x="590" y="459" text-anchor="middle" style="font-size:13.5px">compare</text></g>
+      <g id="b-dmem" class="blk"><rect x="690" y="220" width="130" height="160" rx="3"/><text class="t" x="755" y="292" text-anchor="middle">Data</text><text class="t" x="755" y="310" text-anchor="middle">memory</text><text class="s" x="755" y="330" text-anchor="middle">256 × 32 + I/O</text><text class="pin" x="695" y="256">addr</text><text class="pin" x="695" y="356">wdata</text></g>
+      <g id="b-wbmux" class="blk mux"><polygon points="860,240 886,252 886,348 860,360"/><text class="pin" x="873" y="376" text-anchor="middle">write-</text><text class="pin" x="873" y="390" text-anchor="middle">back mux</text></g>
+      <g id="b-add4" class="blk"><rect x="90" y="430" width="70" height="34" rx="3"/><text class="t" x="125" y="452" text-anchor="middle" style="font-size:13.5px">PC + 4</text></g>
+      <g id="b-addimm" class="blk"><rect x="180" y="490" width="70" height="34" rx="3"/><text class="t" x="215" y="512" text-anchor="middle" style="font-size:13.5px">PC + imm</text></g>
+      <g id="b-npc" class="blk mux"><polygon points="24,440 50,452 50,548 24,560"/><text class="pin" x="6" y="432">next PC</text></g>
+      <g id="b-io" class="blk"><rect x="700" y="470" width="130" height="56" rx="3"/><text class="t" x="765" y="494" text-anchor="middle" style="font-size:13.5px">Board I/O</text><text class="s" x="765" y="512" text-anchor="middle">SW, BTN in · LED out</text></g>
+
+      <!-- problem markers -->
+      <a class="pm" href="#p1" aria-label="Problem 1: 100 MHz clock"><circle cx="26" cy="108" r="12"/><text x="26" y="113">1</text></a>
+      <a class="pm" href="#p2" aria-label="Problem 2: gated clock"><circle cx="58" cy="108" r="12"/><text x="58" y="113">2</text></a>
+      <a class="pm" href="#p4" aria-label="Problem 4: raw reset"><circle cx="90" cy="108" r="12"/><text x="90" y="113">4</text></a>
+      <a class="pm" href="#p3" aria-label="Problem 3: falling-edge block RAM"><circle cx="804" cy="238" r="12"/><text x="804" y="243">3</text></a>
+      <a class="pm" href="#p5" aria-label="Problem 5: raw switches and button"><circle cx="716" cy="456" r="12"/><text x="716" y="461">5</text></a>
+      <a class="pm" href="#p6" aria-label="Problem 6: no I/O timing"><circle cx="748" cy="456" r="12"/><text x="748" y="461">6</text></a>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw"></i> used by the selected instruction</span>
+      <span><i class="sw d"></i> control / select signal</span>
+      <span><i class="dot">n</i> planted problem (click)</span>
+    </div>
+
+    <div class="explain" id="explain" aria-live="polite">
+      <h3 id="exT">All blocks</h3>
+      <p id="exP" style="margin:0">Choose an instruction above. The used blocks and wires light up; the others fade.</p>
+      <div class="chain" id="exC"></div>
+      <p class="small mute" id="exM" style="margin:4px 0 0"></p>
+    </div>
+
+    <div class="callout">
+      <p style="margin:0"><b>Why LW sets the clock.</b> In a single-cycle CPU every instruction gets the same clock period, so the period must fit the <b>longest</b> chain. LW has the longest one: PC → instruction ROM → register file → ALU (address add) → data memory read → write-back mux → register file. ADD stops before the memory; SW stops at the memory; BEQ never reaches it. So the slowest instruction, LW, slows down every other instruction too. (In v1 the falling-edge block RAM cuts this chain into two half-cycle pieces; see section 4.)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PROBLEMS -->
+<section class="band" id="problems">
+  <div class="wrap">
+    <h2>3 · The six planted problems</h2>
+    <p>RTL v1 contains all six. Each card shows the v1 code, what goes wrong in timing terms, what Vivado said at <b>checkpoint 1</b> (CP1: v1, only <code>board.xdc</code>, 100 MHz, Default strategy), and the fix. CP1 summary: <b>WNS −6.162 ns</b>, TNS −275.900 ns, 172 of 757 endpoints failing.</p>
+
+    <div class="cards">
+
+      <article class="card" id="p1">
+        <h3><span class="num">1</span>CPU runs straight on the 100 MHz crystal</h3>
+        <p class="lbl r">v1 · rtl/v1/clk_rst.v</p>
+<pre class="bad">assign clk = clk_100;   // v1: no MMCM</pre>
+        <p><b>Timing problem:</b> every single-cycle path must fit in 10 ns. The full chain of a single-cycle CPU is much longer, so 10 ns is simply too fast, whatever memory we choose.</p>
+        <div class="vv"><b>Vivado (CP1):</b>
+          <ul>
+            <li>Write-back path (ALU result → register file): requirement 10.000 ns, data path 11.563 ns, slack <b>−1.777 ns</b>.</li>
+            <li>Next-PC path (<code>pc_reg</code> → <code>pc_reg</code>): data path 11.535 ns, slack <b>−1.673 ns</b>.</li>
+            <li>About 80 % of these delays is routing, not logic.</li>
+          </ul></div>
+        <p class="lbl">Fix · v2 · rtl/v2/clk_rst.v <span class="fixtag">v2</span></p>
+<pre>MMCME2_BASE #(.CLKIN1_PERIOD(10.0), .DIVCLK_DIVIDE(1),
+  .CLKFBOUT_MULT_F(10.0), .CLKOUT0_DIVIDE_F(DIV)) ...
+// CPU clock = 100 MHz x 10 / DIV, DIV = 20 -> 50 MHz</pre>
+        <p class="small mute">The frequency is chosen from STA results, not guessed.</p>
+      </article>
+
+      <article class="card" id="p2">
+        <h3><span class="num">2</span>Run/step made by gating the clock</h3>
+        <p class="lbl r">v1 · rtl/v1/top.v</p>
+<pre class="bad">wire cpu_clk = clk &amp; (sw[7] | btn_step);      // BAD: gated clock</pre>
+        <p><b>Timing problem:</b> the CPU clock now passes through a LUT. This adds delay and skew on the clock, and the switch and the button become clock sources. A bouncing button makes many clock pulses.</p>
+        <div class="vv"><b>Vivado (CP1):</b>
+          <ul>
+            <li><code>report_methodology</code>: Critical Warning <b>TIMING-14 "LUT on the clock tree"</b> (×2).</li>
+            <li><code>report_clock_networks</code>: <b><code>btn_step</code> and <code>sw[7]</code> are unconstrained clocks</b>, each driving 147 clock pins.</li>
+          </ul></div>
+        <p class="lbl">Fix · v1.1 · rtl/v1_1/top.v <span class="fixtag">v1.1</span></p>
+<pre>always @(posedge clk or posedge rst)
+    if (rst) btn_d &lt;= 1'b0; else btn_d &lt;= btn_step;
+wire ce = sw[7] | (btn_step &amp; ~btn_d);        // one cycle per press</pre>
+        <p class="small mute">The CPU runs on the free clock and moves only when <code>ce = 1</code> (clock <b>enable</b>, not a gated clock).</p>
+      </article>
+
+      <article class="card" id="p3">
+        <h3><span class="num">3</span>Data memory: block RAM on the falling edge</h3>
+        <p class="lbl r">v1 · rtl/v1/dmem.v</p>
+<pre class="bad">(* ram_style = "block" *) reg [31:0] mem [0:255];
+always @(negedge clk) begin
+    if (we &amp;&amp; ce) mem[addr] &lt;= wd;
+    rd &lt;= mem[addr];
+end</pre>
+        <p><b>Timing problem:</b> a block RAM always reads on a clock edge. Using the falling edge keeps the CPU single-cycle, but it splits every load and store into two <b>half-period</b> paths: the address must arrive by the falling edge (T/2), and the read data must reach the register file by the next rising edge (T/2).</p>
+        <div class="vv"><b>Vivado (CP1) — this is the worst path, WNS −6.162 ns:</b>
+<pre class="bad" style="margin:6px 0">Requirement:      5.000ns  (clk_100 fall@5.000ns - clk_100 rise@0.000ns)
+Data Path Delay:  9.014ns  (logic 1.572ns (17.439%)  route 7.442ns (82.561%))</pre>
+          <ul>
+            <li>Address into the BRAM (<code>pc_reg</code> → <code>u_dmem/mem_reg/ADDRBWRADDR</code>): slack <b>−6.162 ns</b>.</li>
+            <li>BRAM read data → register file, fall → rise 5.000 ns: data path 5.660 ns, slack <b>−0.803 ns</b>.</li>
+            <li>Also SYNTH-6 "Timing of a block RAM might be sub-optimal".</li>
+          </ul></div>
+        <p class="lbl">Fix · v2 · rtl/v2/dmem.v <span class="fixtag">v2</span></p>
+<pre>(* ram_style = "distributed" *) reg [31:0] mem [0:255];
+always @(posedge clk)
+    if (we &amp;&amp; ce) mem[addr] &lt;= wd;
+assign rd = mem[addr];      // asynchronous read, no falling edge</pre>
+      </article>
+
+      <article class="card" id="p4">
+        <h3><span class="num">4</span>Raw asynchronous reset</h3>
+        <p class="lbl r">v1 · rtl/v1/clk_rst.v</p>
+<pre class="bad">assign rst = btn_rst;   // v1: raw, unsynchronised reset</pre>
+        <p><b>Timing problem:</b> the button can release reset at any moment, also very close to a clock edge. Then some flip-flops leave reset in this cycle and others in the next one. The release of reset must meet <b>recovery/removal</b> checks, but a raw pin cannot be timed.</p>
+        <div class="vv"><b>Vivado (CP1):</b> <code>timing_recovery_removal.rpt</code> says <b>"No timing paths found"</b>. The reset release is not checked at all.</div>
+        <p class="lbl">Fix · v2 · rtl/v2/clk_rst.v (reset bridge) <span class="fixtag">v2</span></p>
+<pre>wire rst_async = btn_rst | ~locked;
+(* ASYNC_REG = "TRUE" *) reg [1:0] rst_sync;
+always @(posedge clk or posedge rst_async)
+    if (rst_async) rst_sync &lt;= 2'b11;
+    else           rst_sync &lt;= {rst_sync[0], 1'b0};
+assign rst = rst_sync[1];</pre>
+        <p class="small mute">Assert at once, release on the clock. <code>cp3.xdc</code> cuts only the paths <i>into</i> the bridge, so <code>rst_sync_reg[1]</code> → every CLR pin keeps full recovery/removal checks.</p>
+      </article>
+
+      <article class="card" id="p5">
+        <h3><span class="num">5</span>Switches and button used raw</h3>
+        <p class="lbl r">v1 · rtl/v1/top.v</p>
+<pre class="bad">wire cpu_clk = clk &amp; (sw[7] | btn_step);
+assign d_rdata = !io ? mem_rd : d_addr[2] ? {24'd0, sw} : {24'd0, io_led};
+always @* case (sw[6:5]) ...</pre>
+        <p><b>Timing problem:</b> switches and buttons change at any time, not in step with the clock. A flip-flop that samples them near an edge can go <b>metastable</b>. A mechanical button also bounces, so one press can become many steps.</p>
+        <div class="vv"><b>Vivado (CP1):</b> STA cannot see metastability or bounce, so there is no error message for this problem itself. The only signs are the <b>9 input ports with no input delay</b> (problem 6; btn_step is missing from that list because Vivado treats it as a clock) and, because of problem 2, <code>btn_step</code> and <code>sw[7]</code> appearing as clocks.</div>
+        <p class="lbl">Fix · v2 · rtl/v2/in_sync.v, debounce.v, top.v <span class="fixtag">v2</span></p>
+<pre>in_sync #(8) u_sync (.clk(clk), .d(sw), .q(sw_s));          // 2 flip-flops
+in_sync #(1) u_bsync(.clk(clk), .d(btn_step), .q(btn_s));
+debounce #(.N(DB_N)) u_db (.clk(clk), .rst(rst), .in(btn_s),
+                          .pulse(step_pulse));  // 2^19 clocks ~ 10 ms
+wire ce = sw_s[7] | step_pulse;</pre>
+      </article>
+
+      <article class="card" id="p6">
+        <h3><span class="num">6</span>No I/O timing constraints</h3>
+        <p class="lbl r">v1 · xdc/cp1.xdc</p>
+<pre class="bad">## cp1.xdc - Checkpoint 1 (RTL v1): EMPTY ON PURPOSE.
+## Only board.xdc is used: pins + the 100 MHz clock.</pre>
+        <p><b>Timing problem:</b> without input and output delays, Vivado does not know when the outside world sends or reads data, so the paths from and to the pins are not checked.</p>
+        <div class="vv"><b>Vivado (CP1):</b> <code>check_timing</code> reports <b>"9 input ports with no input delay"</b> and <b>"8 ports with no output delay"</b> (HIGH). Methodology: TIMING-18 "Missing input or output delay" ×17.</div>
+        <p class="lbl">Fix · xdc/cp2a.xdc, cp2b.xdc, cp3.xdc <span class="fixtag">CP2a / CP3</span></p>
+<pre>create_clock -name v_clk -period 10.000
+set_input_delay -clock v_clk -max 2.000 [get_ports {sw[*] btn_rst btn_step}]
+set_input_delay -clock v_clk -min 0.500 [get_ports {sw[*] btn_rst btn_step}]
+set_clock_groups -name async_ext -asynchronous \
+    -group [get_clocks v_clk] \
+    -group [get_clocks -include_generated_clocks clk_100]
+set_false_path -to [get_ports {led[*]}]          ;# read by human eyes
+set_property IOB TRUE [get_cells {led_reg[*]}]   ;# cp3 only</pre>
+      </article>
+    </div>
+    <p class="small mute" style="margin-top:14px">CP1 methodology also lists TIMING-16 "Large setup violation" ×86. Results of the later checkpoints (CP2a, CP2b, CP3, CP4) are in <a href="STA_Dashboard.html">STA_Dashboard.html</a>.</p>
+  </div>
+</section>
+
+<!-- 4. CLOCK PERIOD -->
+<section class="band zone" id="period">
+  <div class="wrap">
+    <h2>4 · One clock period: v1 versus v2</h2>
+    <p>Follow one <b>LW</b> through one clock period. In v1 the block RAM works on the falling edge, so the cycle is cut into two 5 ns halves. In v2 the data memory reads without a clock, so the whole chain gets the full period.</p>
+    <div class="ctl" role="group" aria-label="Version">
+      <button class="btn" type="button" id="vV1" aria-pressed="true">v1 · falling-edge BRAM</button>
+      <button class="btn" type="button" id="vV2" aria-pressed="false">v2 · LUTRAM, full period</button>
+    </div>
+    <div class="ctl" role="group" aria-label="Steps">
+      <button class="btn" type="button" id="sPrev" aria-label="Previous step">◀ Back</button>
+      <button class="btn" type="button" id="sNext" aria-label="Next step">Next ▶</button>
+      <button class="btn" type="button" id="sPlay">Play</button>
+      <span class="small mute" id="sCount" style="align-self:center"></span>
+    </div>
+    <div class="cp">
+      <svg id="cpsvg" viewBox="0 0 760 300" role="img" aria-labelledby="cpT">
+        <title id="cpT">Timeline of one clock period for a load instruction</title>
+        <g id="cpV1"></g>
+        <g id="cpV2" style="display:none"></g>
+        <g id="cursor"><line x1="60" y1="20" x2="60" y2="282" stroke="var(--accent)" stroke-width="2.5"/><polygon points="54,14 66,14 60,22" fill="var(--accent)"/></g>
+      </svg>
+    </div>
+    <div class="stepmsg" id="sMsg" aria-live="polite"></div>
+    <p class="small mute" style="margin-top:10px">Bars show the CP1 <b>data path delay</b>. Slack also counts clock skew and the setup time, so the red part is not exactly equal to the slack. The v2 period comes from the MMCM (DIV = 20 → 50 MHz in the RTL default); the measured v2 results are in <a href="STA_Dashboard.html">STA_Dashboard.html</a>.</p>
+  </div>
+</section>
+
+<!-- 5. VERSIONS -->
+<section class="band" id="versions">
+  <div class="wrap">
+    <h2>5 · Versions and which files change</h2>
+    <p>The CPU core never changes: <code>rtl/common/</code> holds <code>cpu_core.v</code>, <code>alu.v</code>, <code>regfile.v</code>, <code>imm_gen.v</code>, <code>control.v</code>, <code>imem.v</code> for every version. Only the parts around it change.</p>
+    <div class="tscroll">
+    <table>
+      <thead><tr><th>Version</th><th>Files</th><th>What changes</th><th>Problems left</th><th>XDC / checkpoint</th></tr></thead>
+      <tbody>
+        <tr><td><b>v1</b></td><td><code>rtl/v1/top.v</code>, <code>clk_rst.v</code>, <code>dmem.v</code></td><td>Starting point: 100 MHz clock, gated clock, falling-edge BRAM, raw reset, raw inputs</td><td><span class="dot">1</span> <span class="dot">2</span> <span class="dot">3</span> <span class="dot">4</span> <span class="dot">5</span> <span class="dot">6</span></td><td><code>board.xdc</code> + empty <code>cp1.xdc</code> (CP1); <code>cp2a.xdc</code> (CP2a, fixes 6)</td></tr>
+        <tr><td><b>v1.1</b></td><td><code>rtl/v1_1/top.v</code> only (uses v1 <code>clk_rst.v</code>, <code>dmem.v</code>)</td><td>Clock enable instead of the gated clock; <code>ce</code> also gates the register file, dmem and LED register writes</td><td><span class="dot">1</span> <span class="dot">3</span> <span class="dot">4</span> <span class="dot">5</span></td><td><code>cp2b.xdc</code> (CP2b)</td></tr>
+        <tr><td><b>v2</b></td><td><code>rtl/v2/top.v</code>, <code>clk_rst.v</code>, <code>dmem.v</code>, <code>in_sync.v</code>, <code>debounce.v</code></td><td>MMCM CPU clock, reset bridge, LUTRAM dmem, 2-FF synchronisers + debounce, IOB on LEDs, <code>mark_debug</code> for the ILA</td><td>none</td><td><code>cp3.xdc</code> (CP3)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6. VERIFY -->
+<section class="band zone" id="verify">
+  <div class="wrap">
+    <h2>6 · How we verify without CI</h2>
+    <p>There is no RISC-V toolchain on our Mac, so we wrote a small assembler and a reference model in Python. One script runs the RTL and the model and compares them line by line. This must pass <b>before</b> any Vivado run.</p>
+    <div class="flow">
+      <div><b>1 · rvasm.py</b>Assembles <code>demo.s</code> and <code>test_all.s</code> (all 31 instructions + edge cases) into <code>.hex</code> files for <code>$readmemh</code>.</div>
+      <div><b>2 · iss.py</b>Python instruction-set simulator, the reference. Prints one line per register write and per store.</div>
+      <div><b>3 · tb_cpu.v</b>iverilog testbench runs the real RTL core and prints the same trace format.</div>
+      <div><b>4 · run_sim.sh</b>Compares the two traces with <code>diff</code>, for v1 and v2 data memories, on both programs.</div>
+    </div>
+<pre>v1   dmem  test_all    120 cycles     44 trace lines  PASS
+v1   dmem  demo       3000 cycles   1558 trace lines  PASS
+v2   dmem  test_all    120 cycles     44 trace lines  PASS
+v2   dmem  demo       3000 cycles   1558 trace lines  PASS
+ALL PASS: 0 mismatches</pre>
+    <p><span class="pass">0 mismatches.</span> v1.1 uses the same core and v1 dmem as v1; only <code>top.v</code> differs. Source: <code>sim/sim_result.txt</code>.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Design_2 · single-cycle RV32I subset on the ZedBoard (xc7z020clg484-1). Numbers on this page are CP1 measured values from <code>docs/REPORT.md</code>. Later checkpoint results: <a href="STA_Dashboard.html">STA_Dashboard.html</a>.</p>
+  </div>
+</footer>
+
+<script>
+{
+  /* ---------- theme ---------- */
+  const root = document.documentElement;
+  const tb = document.getElementById('themeBtn');
+  const modes = ['auto', 'light', 'dark'];
+  let mi = 0;
+  tb.addEventListener('click', () => {
+    mi = (mi + 1) % 3;
+    if (modes[mi] === 'auto') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', modes[mi]);
+    tb.textContent = 'Theme: ' + modes[mi];
+  });
+
+  /* ---------- Fibonacci / LEDs ---------- */
+  const nIn = document.getElementById('nIn');
+  const ledBox = document.getElementById('leds');
+  const leds = [];
+  for (let i = 7; i >= 0; i--) {
+    const d = document.createElement('div');
+    d.className = 'led'; d.textContent = 'LD' + i;
+    ledBox.appendChild(d); leds.push(d);
+  }
+  function fib(n) { let a = 0, b = 1; for (let i = 0; i < n; i++) { const t = (a + b) >>> 0; a = b; b = t; } return a >>> 0; }
+  function upd() {
+    const n = +nIn.value, f = fib(n), v = f & 255;
+    document.getElementById('nVal').textContent = n;
+    document.getElementById('nBin').textContent = '(' + n.toString(2).padStart(5, '0') + ')';
+    document.getElementById('fibOut').textContent =
+      'fib(' + n + ') = ' + f + ' → LEDs = 0x' + v.toString(16).toUpperCase().padStart(2, '0') + ' (' + v.toString(2).padStart(8, '0') + ')';
+    leds.forEach((d, k) => { const on = (v >> (7 - k)) & 1; d.classList.toggle('on', !!on); });
+    ledBox.setAttribute('aria-label', 'LEDs LD7 to LD0: ' + v.toString(2).padStart(8, '0'));
+  }
+  nIn.addEventListener('input', upd); upd();
+
+  /* ---------- datapath selector ---------- */
+  const svg = document.getElementById('dpsvg');
+  const FETCH_B = ['clk', 'pc', 'imem', 'ctrl'], FETCH_W = ['w-clk', 'w-pc-imem', 'w-ictrl', 'w-ctrl'];
+  const SEQ_B = ['add4', 'npc'], SEQ_W = ['w-pc-4', 'w-4-npc', 'w-npc'];
+  const I = {
+    add: { t: 'R-type ADD  (add t5, t1, t2)',
+      p: 'Reads two registers, the ALU adds them, and the result goes straight to the write-back mux (it bypasses the data memory). Next PC = PC + 4.',
+      c: ['PC', 'instruction ROM', 'register file read', 'ALU add', 'write-back mux', 'register file write'],
+      m: 'CP1 (v1, 100 MHz): the write-back path (ALU result → register file) has slack −1.777 ns at 10.000 ns.',
+      b: ['rf', 'amux', 'bmux', 'alu', 'wbmux'],
+      w: ['w-rs1f', 'w-rs2f', 'w-rdf', 'w-rs1', 'w-rs2', 'w-a', 'w-b', 'w-alu', 'w-alu-wb', 'w-wb-rf'] },
+    addi: { t: 'I-type ADDI  (addi t3, t3, 1)',
+      p: 'Same as ADD, but the B input of the ALU is the immediate from the instruction instead of the second register.',
+      c: ['PC', 'instruction ROM', 'register file / imm_gen', 'ALU add', 'write-back mux', 'register file write'],
+      m: '',
+      b: ['rf', 'imm', 'amux', 'bmux', 'alu', 'wbmux'],
+      w: ['w-rs1f', 'w-rdf', 'w-iimm', 'w-rs1', 'w-imm-b', 'w-a', 'w-b', 'w-alu', 'w-alu-wb', 'w-wb-rf'] },
+    lw: { t: 'LW  (lw a0, 0(t4)) · the longest chain',
+      p: 'The ALU adds rs1 + immediate to make the address, the data memory reads that word, and the write-back mux sends it to the register file. Every block is in series: this is the longest chain, so LW sets the clock for all instructions.',
+      c: ['PC', 'instruction ROM', 'register file', 'ALU address add', 'data memory read', 'write-back mux', 'register file write'],
+      m: 'CP1 (v1): the falling-edge BRAM splits this chain. The address goes into the BRAM on the falling edge, so it gets only 5.000 ns (the worst CP1 path, PC to the BRAM pins, has slack −6.162 ns), and the read data must reach the register file in the other 5.000 ns (slack −0.803 ns). In CP3 (v2, no falling edge) the load is measured as the slowest instruction: 15.165 ns.',
+      b: ['rf', 'imm', 'amux', 'bmux', 'alu', 'dmem', 'wbmux'],
+      w: ['w-rs1f', 'w-rdf', 'w-iimm', 'w-rs1', 'w-imm-b', 'w-a', 'w-b', 'w-alu', 'w-alu-mem', 'w-mem-wb', 'w-wb-rf'] },
+    sw: { t: 'SW  (sw t1, 0(t4))',
+      p: 'The ALU computes the address (rs1 + immediate); rs2 is the data to write. The write happens at the clock edge. Nothing is written back to the register file.',
+      c: ['PC', 'instruction ROM', 'register file', 'ALU address add', 'data memory write'],
+      m: 'CP1 (v1): store address into the falling-edge BRAM: requirement 5.000 ns, data path 9.014 ns, slack −6.162 ns. This is the WNS of CP1.',
+      b: ['rf', 'imm', 'amux', 'bmux', 'alu', 'dmem'],
+      w: ['w-rs1f', 'w-rs2f', 'w-iimm', 'w-rs1', 'w-imm-b', 'w-a', 'w-b', 'w-alu', 'w-alu-mem', 'w-rs2-mem'] },
+    beq: { t: 'BEQ  (beq x1, x1, b1)',
+      p: 'The branch has its own comparator, in parallel with the ALU. If it says "take", the next PC is PC + imm; otherwise PC + 4. The ALU result is not used.',
+      c: ['PC', 'instruction ROM', 'register file', 'branch compare', 'next-PC mux', 'PC'],
+      m: 'CP1 (v1, 100 MHz): the next-PC path (pc_reg → pc_reg) has data path 11.535 ns and slack −1.673 ns.',
+      b: ['rf', 'imm', 'cmp', 'addimm'],
+      w: ['w-rs1f', 'w-rs2f', 'w-iimm', 'w-rs1-cmp', 'w-rs2-cmp', 'w-take', 'w-pc-imm', 'w-imm-add', 'w-imm-npc'] },
+    jal: { t: 'JAL  (j loop = jal x0, loop)',
+      p: 'Jump: next PC = PC + imm. The return address PC + 4 goes through the write-back mux into rd. No register is read and the ALU is not used.',
+      c: ['PC', 'instruction ROM', 'imm_gen', 'PC + imm', 'next-PC mux', 'PC'],
+      m: '',
+      b: ['imm', 'addimm', 'npc', 'add4', 'wbmux', 'rf'],
+      w: ['w-iimm', 'w-pc-imm', 'w-imm-add', 'w-imm-npc', 'w-npc', 'w-rdf', 'w-pc-4', 'w-pc4-wb', 'w-wb-rf'], noSeq: true },
+    lui: { t: 'LUI  (lui s0, 0x80000)',
+      p: 'The A mux selects zero, so the ALU computes 0 + immediate (the upper 20 bits). The result is written to rd.',
+      c: ['PC', 'instruction ROM', 'imm_gen', 'ALU (0 + imm)', 'write-back mux', 'register file write'],
+      m: '',
+      b: ['rf', 'imm', 'amux', 'bmux', 'alu', 'wbmux'],
+      w: ['w-rdf', 'w-iimm', 'w-zero', 'w-imm-b', 'w-a', 'w-b', 'w-alu', 'w-alu-wb', 'w-wb-rf'] }
+  };
+  const btns = document.querySelectorAll('[data-i]');
+  const exT = document.getElementById('exT'), exP = document.getElementById('exP'),
+        exC = document.getElementById('exC'), exM = document.getElementById('exM');
+  function pick(k) {
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.i === k ? 'true' : 'false'));
+    svg.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
+    exC.textContent = '';
+    if (k === 'none' || !I[k]) {
+      svg.classList.remove('sel');
+      exT.textContent = 'All blocks';
+      exP.textContent = 'Choose an instruction above. The used blocks and wires light up; the others fade.';
+      exM.textContent = '';
+      return;
+    }
+    const d = I[k];
+    svg.classList.add('sel');
+    const bl = FETCH_B.concat(d.b, d.noSeq ? [] : SEQ_B);
+    const wl = FETCH_W.concat(d.w, d.noSeq ? [] : SEQ_W);
+    bl.forEach(id => { const e = document.getElementById('b-' + id); if (e) e.classList.add('on'); });
+    wl.forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('on'); });
+    exT.textContent = d.t;
+    exP.textContent = d.p;
+    d.c.forEach((s, i) => {
+      if (i) { const a = document.createElement('i'); a.textContent = '→'; exC.appendChild(a); }
+      const sp = document.createElement('span'); sp.textContent = s; exC.appendChild(sp);
+    });
+    exM.textContent = d.c.length + ' blocks in series. ' + d.m;
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.i)));
+
+  /* ---------- clock period drawing ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const X0 = 60, PX = 60;              // 60 px per ns, 0 ns at x = 60
+  const x = ns => X0 + ns * PX;
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e); return e;
+  }
+  function clockAxis(g, labels, fallUsed) {
+    // square clock 0..11 ns, period 10
+    el('path', { class: 'clkline', d: `M${x(0) - 30},80 H${x(0)} V40 H${x(5)} V80 H${x(10)} V40 H${x(11)}` }, g);
+    el('text', { x: 6, y: 64, class: 's' }, g, 'clk');
+    el('line', { class: 'ax', x1: x(0), y1: 260, x2: x(11), y2: 260 }, g);
+    labels.forEach(([ns, txt]) => {
+      el('line', { class: 'edge', x1: x(ns), y1: 30, x2: x(ns), y2: 266 }, g);
+      el('text', { x: x(ns), y: 282, 'text-anchor': 'middle', class: 's' }, g, txt);
+    });
+    if (!fallUsed) el('text', { x: x(5), y: 30, 'text-anchor': 'middle', class: 's' }, g, 'falling edge: not used');
+  }
+  function bar(g, step, y, from, to, lab, cls, limit) {
+    const s = el('g', { class: 'stp', 'data-s': step }, g);
+    const end = limit != null ? Math.min(to, limit) : to;
+    el('rect', { class: 'bar', x: x(from), y: y, width: x(end) - x(from), height: 26, rx: 3 }, s);
+    if (limit != null && to > limit) {
+      const o = el('g', { class: 'stp', 'data-s': step + 1 }, g);
+      el('rect', { class: 'over', x: x(limit), y: y, width: x(to) - x(limit), height: 26, rx: 3 }, o);
+      g.insertBefore(o, s);
+    }
+    el('text', { x: x(from) + 8, y: y + 18, style: 'fill:#fff;font-size:12.5px;font-weight:600' }, s, lab);
+    return s;
+  }
+  // v1
+  const g1 = document.getElementById('cpV1');
+  clockAxis(g1, [[0, '0 ns · rise'], [5, '5 ns · fall'], [10, '10 ns · rise']], true);
+  bar(g1, 1, 110, 0, 9.014, 'PC → ROM → regfile → ALU → BRAM address   9.014 ns', 'bar', 5);
+  // (the red overflow of each v1 bar appears one step after its blue part)
+  const t1 = el('g', { class: 'stp', 'data-s': 2 }, g1);
+  el('text', { x: x(5) + 6, y: 102, style: 'fill:var(--red);font-size:12.5px;font-weight:600' }, t1, 'needed by 5 ns → slack −6.162 ns');
+  bar(g1, 3, 180, 5, 10.66, 'BRAM data → WB mux → regfile   5.660 ns', 'bar', 10);
+  const t2 = el('g', { class: 'stp', 'data-s': 4 }, g1);
+  el('text', { x: x(10.66) - 4, y: 230, 'text-anchor': 'end', style: 'fill:var(--red);font-size:12.5px;font-weight:600' }, t2, 'needed by 10 ns → slack −0.803 ns');
+  // v2
+  const g2 = document.getElementById('cpV2');
+  clockAxis(g2, [[0, '0 · rise'], [10, 'T · next rise']], false);
+  bar(g2, 1, 110, 0, 6.2, 'PC → ROM → regfile → ALU → LUTRAM address', 'bar');
+  bar(g2, 2, 150, 6.2, 8.9, 'read → WB mux → regfile', 'bar');
+  const t3 = el('g', { class: 'stp', 'data-s': 3 }, g2);
+  el('text', { x: x(0), y: 220, style: 'fill:var(--accent);font-size:13px;font-weight:600' }, t3, 'One period T for the whole chain. No half-cycle path any more.');
+
+  const STEPS = {
+    v1: [
+      [0, 'Rising edge at 0 ns: the PC register updates and the new instruction starts.', false],
+      [5, 'PC → instruction ROM → register file → ALU add: the load address is being computed. It must reach the block RAM by the falling edge at 5 ns.', false],
+      [9.014, 'Too late: the address path needs 9.014 ns but only 5.000 ns is allowed (rise → fall). Slack −6.162 ns: this is the CP1 WNS.', true],
+      [5, 'Falling edge at 5 ns: the BRAM reads. Its data then goes BRAM → write-back mux → register file, in the other half period.', false],
+      [10.66, 'The read data path needs 5.660 ns, but only 5.000 ns is allowed (fall → rise). Slack −0.803 ns. Both halves fail at 100 MHz.', true]
+    ],
+    v2: [
+      [0, 'Rising edge: the PC register updates and the new instruction starts.', false],
+      [6.2, 'PC → ROM → register file → ALU add → address into the LUTRAM data memory. The LUTRAM reads with no clock edge, so there is no 5 ns deadline in the middle.', false],
+      [8.9, 'Read data → write-back mux → register file input. The falling edge is not used by anything.', false],
+      [10, 'Next rising edge at T: the register file writes and the PC moves on. The whole LW chain has one full period. The period T is chosen from STA; see STA_Dashboard.html.', false]
+    ]
+  };
+  let ver = 'v1', step = 0, timer = null;
+  const cur = document.getElementById('cursor');
+  const msg = document.getElementById('sMsg'), cnt = document.getElementById('sCount');
+  const playBtn = document.getElementById('sPlay');
+  function render() {
+    const S = STEPS[ver], s = S[step];
+    cur.setAttribute('transform', 'translate(' + (x(s[0]) - X0) + ',0)');
+    document.querySelectorAll('#cp' + (ver === 'v1' ? 'V1' : 'V2') + ' .stp').forEach(e => {
+      e.classList.toggle('hide', +e.dataset.s > step);
+    });
+    msg.textContent = s[1];
+    msg.classList.toggle('r', s[2]);
+    cnt.textContent = 'Step ' + (step + 1) + ' of ' + S.length;
+  }
+  function setVer(v) {
+    ver = v; step = 0; stop();
+    document.getElementById('vV1').setAttribute('aria-pressed', v === 'v1');
+    document.getElementById('vV2').setAttribute('aria-pressed', v === 'v2');
+    document.getElementById('cpV1').style.display = v === 'v1' ? '' : 'none';
+    document.getElementById('cpV2').style.display = v === 'v2' ? '' : 'none';
+    render();
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = 'Play'; }
+  document.getElementById('vV1').addEventListener('click', () => setVer('v1'));
+  document.getElementById('vV2').addEventListener('click', () => setVer('v2'));
+  document.getElementById('sNext').addEventListener('click', () => { stop(); step = Math.min(step + 1, STEPS[ver].length - 1); render(); });
+  document.getElementById('sPrev').addEventListener('click', () => { stop(); step = Math.max(step - 1, 0); render(); });
+  playBtn.addEventListener('click', () => {
+    if (timer) { stop(); return; }
+    if (step >= STEPS[ver].length - 1) step = 0;
+    render();
+    playBtn.textContent = 'Pause';
+    timer = setInterval(() => {
+      if (step >= STEPS[ver].length - 1) { stop(); return; }
+      step++; render();
+    }, 2200);
+  });
+  setVer('v1');
+}
+</script>
+</body>
+</html>

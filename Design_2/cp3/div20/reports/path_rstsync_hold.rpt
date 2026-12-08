@@ -1,0 +1,75 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 00:25:05 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_timing -to [get_cells -quiet u_clk/rst_sync_reg*] -delay_type min -max_paths 3 -nworst 1 -input_pins -file cp3/div20/reports/path_rstsync_hold.rpt
+| Design       : top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.160ns  (arrival time - required time)
+  Source:                 u_clk/rst_sync_reg[0]/C
+                            (rising edge-triggered cell FDPE clocked by clk_cpu  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            u_clk/rst_sync_reg[1]/D
+                            (rising edge-triggered cell FDPE clocked by clk_cpu  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             clk_cpu
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_cpu rise@0.000ns - clk_cpu rise@0.000ns)
+  Data Path Delay:        0.220ns  (logic 0.164ns (74.580%)  route 0.056ns (25.420%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.000ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.484ns
+    Source Clock Delay      (SCD):    1.933ns
+    Clock Pessimism Removal (CPR):    0.551ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.698    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     0.748 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.518     1.266    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     1.292 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.641     1.933    u_clk/CLK
+    SLICE_X112Y48        FDPE                                         r  u_clk/rst_sync_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X112Y48        FDPE (Prop_fdpe_C_Q)         0.164     2.097 r  u_clk/rst_sync_reg[0]/Q
+                         net (fo=1, routed)           0.056     2.153    u_clk/rst_sync[0]
+    SLICE_X112Y48        FDPE                                         r  u_clk/rst_sync_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.446     0.446 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.926    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.053     0.979 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.564     1.543    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.572 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.912     2.484    u_clk/CLK
+    SLICE_X112Y48        FDPE                                         r  u_clk/rst_sync_reg[1]/C
+                         clock pessimism             -0.551     1.933    
+    SLICE_X112Y48        FDPE (Hold_fdpe_C_D)         0.060     1.993    u_clk/rst_sync_reg[1]
+  -------------------------------------------------------------------
+                         required time                         -1.993    
+                         arrival time                           2.153    
+  -------------------------------------------------------------------
+                         slack                                  0.160    
+
+
+
+

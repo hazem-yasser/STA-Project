@@ -1,0 +1,31 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Tue Dec  8 00:18:31 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_high_fanout_nets -max_nets 10 -file cp3/final/reports/high_fanout.rpt
+| Design       : top
+| Device       : xc7z020
+----------------------------------------------------------------------------------------------
+
+High Fan-out Nets Information
+
+1. Summary
+----------
+
++-----------------------------------------------------------------------------------------+--------+-------------+
+| Net Name                                                                                | Fanout | Driver Type |
++-----------------------------------------------------------------------------------------+--------+-------------+
+| dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD1/ctl_reg[0] |    162 | FDRE        |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/U_XSDB_SLAVE/s_daddr_o[0]                         |    143 | FDRE        |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/U_XSDB_SLAVE/s_daddr_o[1]                         |    130 | FDRE        |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/reg_srl_fff/E[0]                                  |    103 | FDRE        |
+| u_clk/rst_sync[1]                                                                       |     92 | FDPE        |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/U_XSDB_SLAVE/s_daddr_o[3]                         |     87 | FDRE        |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/U_XSDB_SLAVE/s_daddr_o[2]                         |     85 | FDRE        |
+| dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_inst/s_bscan_reset             |     79 | BSCANE2     |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/U_XSDB_SLAVE/s_den_o                              |     51 | FDRE        |
+| u_ila_0/inst/ila_core_inst/u_ila_reset_ctrl/Q[0]                                        |     51 | FDSE        |
++-----------------------------------------------------------------------------------------+--------+-------------+
+
+

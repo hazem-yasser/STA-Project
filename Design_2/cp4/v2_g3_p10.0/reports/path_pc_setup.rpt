@@ -1,0 +1,274 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 00:39:46 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_timing -to [get_cells -quiet u_cpu/pc_reg*] -delay_type max -max_paths 3 -nworst 1 -input_pins -file cp4/v2_g3_p10.0/reports/path_pc_setup.rpt
+| Design       : cpu_mem
+| Device       : 7z020-clg484
+| Speed File   : -3  PRODUCTION 1.11 2014-09-11
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             2.272ns  (required time - arrival time)
+  Source:                 u_cpu/pc_reg[9]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_cpu/pc_reg[28]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        7.691ns  (logic 1.824ns (23.717%)  route 5.867ns (76.283%))
+  Logic Levels:           12  (CARRY4=4 LUT3=1 LUT4=2 LUT5=1 LUT6=3 RAMD32=1)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 10.669 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=255, unset)          0.704     0.704    u_cpu/clk
+    SLICE_X52Y44         FDCE                                         r  u_cpu/pc_reg[9]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X52Y44         FDCE (Prop_fdce_C_Q)         0.341     1.045 f  u_cpu/pc_reg[9]/Q
+                         net (fo=6, routed)           0.317     1.362    u_cpu/u_imem/Q[7]
+    SLICE_X53Y44                                                      f  u_cpu/u_imem/d_we_INST_0_i_1/I0
+    SLICE_X53Y44         LUT3 (Prop_lut3_I0_O)        0.097     1.459 f  u_cpu/u_imem/d_we_INST_0_i_1/O
+                         net (fo=57, routed)          0.732     2.191    u_cpu/u_imem/pc_reg[9]
+    SLICE_X49Y45                                                      f  u_cpu/u_imem/rf_reg_r1_0_31_0_5_i_11/I2
+    SLICE_X49Y45         LUT6 (Prop_lut6_I2_O)        0.097     2.288 r  u_cpu/u_imem/rf_reg_r1_0_31_0_5_i_11/O
+                         net (fo=38, routed)          0.975     3.263    u_cpu/u_rf/rf_reg_r1_0_31_0_5/ADDRC1
+    SLICE_X42Y42                                                      r  u_cpu/u_rf/rf_reg_r1_0_31_0_5/RAMC/RADR1
+    SLICE_X42Y42         RAMD32 (Prop_ramd32_RADR1_O)
+                                                      0.100     3.363 r  u_cpu/u_rf/rf_reg_r1_0_31_0_5/RAMC/O
+                         net (fo=8, routed)           1.172     4.535    u_cpu/u_rf/rd10[4]
+    SLICE_X48Y44                                                      r  u_cpu/u_rf/i__carry_i_2__4/I0
+    SLICE_X48Y44         LUT6 (Prop_lut6_I0_O)        0.239     4.774 r  u_cpu/u_rf/i__carry_i_2__4/O
+                         net (fo=1, routed)           0.237     5.011    u_cpu/u_rf_n_186
+    SLICE_X47Y44                                                      r  u_cpu/take0_inferred__2/i__carry/DI[2]
+    SLICE_X47Y44         CARRY4 (Prop_carry4_DI[2]_CO[3])
+                                                      0.295     5.306 r  u_cpu/take0_inferred__2/i__carry/CO[3]
+                         net (fo=1, routed)           0.000     5.306    u_cpu/take0_inferred__2/i__carry_n_0
+    SLICE_X47Y45                                                      r  u_cpu/take0_inferred__2/i__carry__0/CI
+    SLICE_X47Y45         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.395 r  u_cpu/take0_inferred__2/i__carry__0/CO[3]
+                         net (fo=1, routed)           0.000     5.395    u_cpu/take0_inferred__2/i__carry__0_n_0
+    SLICE_X47Y46                                                      r  u_cpu/take0_inferred__2/i__carry__1/CI
+    SLICE_X47Y46         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.484 r  u_cpu/take0_inferred__2/i__carry__1/CO[3]
+                         net (fo=1, routed)           0.000     5.484    u_cpu/take0_inferred__2/i__carry__1_n_0
+    SLICE_X47Y47                                                      r  u_cpu/take0_inferred__2/i__carry__2/CI
+    SLICE_X47Y47         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.573 r  u_cpu/take0_inferred__2/i__carry__2/CO[3]
+                         net (fo=1, routed)           0.752     6.325    u_cpu/u_rf/CO[0]
+    SLICE_X48Y48                                                      r  u_cpu/u_rf/pc[31]_i_9/I0
+    SLICE_X48Y48         LUT5 (Prop_lut5_I0_O)        0.097     6.422 r  u_cpu/u_rf/pc[31]_i_9/O
+                         net (fo=1, routed)           0.299     6.721    u_cpu/u_rf/pc[31]_i_9_n_0
+    SLICE_X49Y47                                                      r  u_cpu/u_rf/pc[31]_i_4/I2
+    SLICE_X49Y47         LUT6 (Prop_lut6_I2_O)        0.097     6.818 r  u_cpu/u_rf/pc[31]_i_4/O
+                         net (fo=2, routed)           0.504     7.322    u_cpu/u_rf/take__9
+    SLICE_X51Y43                                                      r  u_cpu/u_rf/pc[31]_i_2/I0
+    SLICE_X51Y43         LUT4 (Prop_lut4_I0_O)        0.097     7.419 r  u_cpu/u_rf/pc[31]_i_2/O
+                         net (fo=32, routed)          0.879     8.298    u_cpu/u_rf/pc[31]_i_2_n_0
+    SLICE_X51Y51                                                      r  u_cpu/u_rf/pc[28]_i_1/I1
+    SLICE_X51Y51         LUT4 (Prop_lut4_I1_O)        0.097     8.395 r  u_cpu/u_rf/pc[28]_i_1/O
+                         net (fo=1, routed)           0.000     8.395    u_cpu/pc_next[28]
+    SLICE_X51Y51         FDCE                                         r  u_cpu/pc_reg[28]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=255, unset)          0.669    10.669    u_cpu/clk
+    SLICE_X51Y51         FDCE                                         r  u_cpu/pc_reg[28]/C
+                         clock pessimism              0.000    10.669    
+                         clock uncertainty           -0.035    10.633    
+    SLICE_X51Y51         FDCE (Setup_fdce_C_D)        0.033    10.666    u_cpu/pc_reg[28]
+  -------------------------------------------------------------------
+                         required time                         10.666    
+                         arrival time                          -8.395    
+  -------------------------------------------------------------------
+                         slack                                  2.272    
+
+Slack (MET) :             2.294ns  (required time - arrival time)
+  Source:                 u_cpu/pc_reg[9]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_cpu/pc_reg[17]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        7.665ns  (logic 1.824ns (23.796%)  route 5.841ns (76.204%))
+  Logic Levels:           12  (CARRY4=4 LUT3=1 LUT4=2 LUT5=1 LUT6=3 RAMD32=1)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 10.669 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=255, unset)          0.704     0.704    u_cpu/clk
+    SLICE_X52Y44         FDCE                                         r  u_cpu/pc_reg[9]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X52Y44         FDCE (Prop_fdce_C_Q)         0.341     1.045 f  u_cpu/pc_reg[9]/Q
+                         net (fo=6, routed)           0.317     1.362    u_cpu/u_imem/Q[7]
+    SLICE_X53Y44                                                      f  u_cpu/u_imem/d_we_INST_0_i_1/I0
+    SLICE_X53Y44         LUT3 (Prop_lut3_I0_O)        0.097     1.459 f  u_cpu/u_imem/d_we_INST_0_i_1/O
+                         net (fo=57, routed)          0.732     2.191    u_cpu/u_imem/pc_reg[9]
+    SLICE_X49Y45                                                      f  u_cpu/u_imem/rf_reg_r1_0_31_0_5_i_11/I2
+    SLICE_X49Y45         LUT6 (Prop_lut6_I2_O)        0.097     2.288 r  u_cpu/u_imem/rf_reg_r1_0_31_0_5_i_11/O
+                         net (fo=38, routed)          0.975     3.263    u_cpu/u_rf/rf_reg_r1_0_31_0_5/ADDRC1
+    SLICE_X42Y42                                                      r  u_cpu/u_rf/rf_reg_r1_0_31_0_5/RAMC/RADR1
+    SLICE_X42Y42         RAMD32 (Prop_ramd32_RADR1_O)
+                                                      0.100     3.363 r  u_cpu/u_rf/rf_reg_r1_0_31_0_5/RAMC/O
+                         net (fo=8, routed)           1.172     4.535    u_cpu/u_rf/rd10[4]
+    SLICE_X48Y44                                                      r  u_cpu/u_rf/i__carry_i_2__4/I0
+    SLICE_X48Y44         LUT6 (Prop_lut6_I0_O)        0.239     4.774 r  u_cpu/u_rf/i__carry_i_2__4/O
+                         net (fo=1, routed)           0.237     5.011    u_cpu/u_rf_n_186
+    SLICE_X47Y44                                                      r  u_cpu/take0_inferred__2/i__carry/DI[2]
+    SLICE_X47Y44         CARRY4 (Prop_carry4_DI[2]_CO[3])
+                                                      0.295     5.306 r  u_cpu/take0_inferred__2/i__carry/CO[3]
+                         net (fo=1, routed)           0.000     5.306    u_cpu/take0_inferred__2/i__carry_n_0
+    SLICE_X47Y45                                                      r  u_cpu/take0_inferred__2/i__carry__0/CI
+    SLICE_X47Y45         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.395 r  u_cpu/take0_inferred__2/i__carry__0/CO[3]
+                         net (fo=1, routed)           0.000     5.395    u_cpu/take0_inferred__2/i__carry__0_n_0
+    SLICE_X47Y46                                                      r  u_cpu/take0_inferred__2/i__carry__1/CI
+    SLICE_X47Y46         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.484 r  u_cpu/take0_inferred__2/i__carry__1/CO[3]
+                         net (fo=1, routed)           0.000     5.484    u_cpu/take0_inferred__2/i__carry__1_n_0
+    SLICE_X47Y47                                                      r  u_cpu/take0_inferred__2/i__carry__2/CI
+    SLICE_X47Y47         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.573 f  u_cpu/take0_inferred__2/i__carry__2/CO[3]
+                         net (fo=1, routed)           0.752     6.325    u_cpu/u_rf/CO[0]
+    SLICE_X48Y48                                                      f  u_cpu/u_rf/pc[31]_i_9/I0
+    SLICE_X48Y48         LUT5 (Prop_lut5_I0_O)        0.097     6.422 f  u_cpu/u_rf/pc[31]_i_9/O
+                         net (fo=1, routed)           0.299     6.721    u_cpu/u_rf/pc[31]_i_9_n_0
+    SLICE_X49Y47                                                      f  u_cpu/u_rf/pc[31]_i_4/I2
+    SLICE_X49Y47         LUT6 (Prop_lut6_I2_O)        0.097     6.818 f  u_cpu/u_rf/pc[31]_i_4/O
+                         net (fo=2, routed)           0.503     7.321    u_cpu/u_rf/take__9
+    SLICE_X51Y43                                                      f  u_cpu/u_rf/pc[31]_i_3/I0
+    SLICE_X51Y43         LUT4 (Prop_lut4_I0_O)        0.097     7.418 r  u_cpu/u_rf/pc[31]_i_3/O
+                         net (fo=32, routed)          0.854     8.272    u_cpu/u_rf/pc[31]_i_3_n_0
+    SLICE_X51Y49                                                      r  u_cpu/u_rf/pc[17]_i_1/I0
+    SLICE_X51Y49         LUT4 (Prop_lut4_I0_O)        0.097     8.369 r  u_cpu/u_rf/pc[17]_i_1/O
+                         net (fo=1, routed)           0.000     8.369    u_cpu/pc_next[17]
+    SLICE_X51Y49         FDCE                                         r  u_cpu/pc_reg[17]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=255, unset)          0.669    10.669    u_cpu/clk
+    SLICE_X51Y49         FDCE                                         r  u_cpu/pc_reg[17]/C
+                         clock pessimism              0.000    10.669    
+                         clock uncertainty           -0.035    10.633    
+    SLICE_X51Y49         FDCE (Setup_fdce_C_D)        0.030    10.663    u_cpu/pc_reg[17]
+  -------------------------------------------------------------------
+                         required time                         10.663    
+                         arrival time                          -8.369    
+  -------------------------------------------------------------------
+                         slack                                  2.294    
+
+Slack (MET) :             2.340ns  (required time - arrival time)
+  Source:                 u_cpu/pc_reg[9]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_cpu/pc_reg[25]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        7.621ns  (logic 1.824ns (23.933%)  route 5.797ns (76.067%))
+  Logic Levels:           12  (CARRY4=4 LUT3=1 LUT4=2 LUT5=1 LUT6=3 RAMD32=1)
+  Clock Path Skew:        -0.035ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.669ns = ( 10.669 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.704ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=255, unset)          0.704     0.704    u_cpu/clk
+    SLICE_X52Y44         FDCE                                         r  u_cpu/pc_reg[9]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X52Y44         FDCE (Prop_fdce_C_Q)         0.341     1.045 f  u_cpu/pc_reg[9]/Q
+                         net (fo=6, routed)           0.317     1.362    u_cpu/u_imem/Q[7]
+    SLICE_X53Y44                                                      f  u_cpu/u_imem/d_we_INST_0_i_1/I0
+    SLICE_X53Y44         LUT3 (Prop_lut3_I0_O)        0.097     1.459 f  u_cpu/u_imem/d_we_INST_0_i_1/O
+                         net (fo=57, routed)          0.732     2.191    u_cpu/u_imem/pc_reg[9]
+    SLICE_X49Y45                                                      f  u_cpu/u_imem/rf_reg_r1_0_31_0_5_i_11/I2
+    SLICE_X49Y45         LUT6 (Prop_lut6_I2_O)        0.097     2.288 r  u_cpu/u_imem/rf_reg_r1_0_31_0_5_i_11/O
+                         net (fo=38, routed)          0.975     3.263    u_cpu/u_rf/rf_reg_r1_0_31_0_5/ADDRC1
+    SLICE_X42Y42                                                      r  u_cpu/u_rf/rf_reg_r1_0_31_0_5/RAMC/RADR1
+    SLICE_X42Y42         RAMD32 (Prop_ramd32_RADR1_O)
+                                                      0.100     3.363 r  u_cpu/u_rf/rf_reg_r1_0_31_0_5/RAMC/O
+                         net (fo=8, routed)           1.172     4.535    u_cpu/u_rf/rd10[4]
+    SLICE_X48Y44                                                      r  u_cpu/u_rf/i__carry_i_2__4/I0
+    SLICE_X48Y44         LUT6 (Prop_lut6_I0_O)        0.239     4.774 r  u_cpu/u_rf/i__carry_i_2__4/O
+                         net (fo=1, routed)           0.237     5.011    u_cpu/u_rf_n_186
+    SLICE_X47Y44                                                      r  u_cpu/take0_inferred__2/i__carry/DI[2]
+    SLICE_X47Y44         CARRY4 (Prop_carry4_DI[2]_CO[3])
+                                                      0.295     5.306 r  u_cpu/take0_inferred__2/i__carry/CO[3]
+                         net (fo=1, routed)           0.000     5.306    u_cpu/take0_inferred__2/i__carry_n_0
+    SLICE_X47Y45                                                      r  u_cpu/take0_inferred__2/i__carry__0/CI
+    SLICE_X47Y45         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.395 r  u_cpu/take0_inferred__2/i__carry__0/CO[3]
+                         net (fo=1, routed)           0.000     5.395    u_cpu/take0_inferred__2/i__carry__0_n_0
+    SLICE_X47Y46                                                      r  u_cpu/take0_inferred__2/i__carry__1/CI
+    SLICE_X47Y46         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.484 r  u_cpu/take0_inferred__2/i__carry__1/CO[3]
+                         net (fo=1, routed)           0.000     5.484    u_cpu/take0_inferred__2/i__carry__1_n_0
+    SLICE_X47Y47                                                      r  u_cpu/take0_inferred__2/i__carry__2/CI
+    SLICE_X47Y47         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.089     5.573 r  u_cpu/take0_inferred__2/i__carry__2/CO[3]
+                         net (fo=1, routed)           0.752     6.325    u_cpu/u_rf/CO[0]
+    SLICE_X48Y48                                                      r  u_cpu/u_rf/pc[31]_i_9/I0
+    SLICE_X48Y48         LUT5 (Prop_lut5_I0_O)        0.097     6.422 r  u_cpu/u_rf/pc[31]_i_9/O
+                         net (fo=1, routed)           0.299     6.721    u_cpu/u_rf/pc[31]_i_9_n_0
+    SLICE_X49Y47                                                      r  u_cpu/u_rf/pc[31]_i_4/I2
+    SLICE_X49Y47         LUT6 (Prop_lut6_I2_O)        0.097     6.818 r  u_cpu/u_rf/pc[31]_i_4/O
+                         net (fo=2, routed)           0.504     7.322    u_cpu/u_rf/take__9
+    SLICE_X51Y43                                                      r  u_cpu/u_rf/pc[31]_i_2/I0
+    SLICE_X51Y43         LUT4 (Prop_lut4_I0_O)        0.097     7.419 r  u_cpu/u_rf/pc[31]_i_2/O
+                         net (fo=32, routed)          0.809     8.228    u_cpu/u_rf/pc[31]_i_2_n_0
+    SLICE_X51Y51                                                      r  u_cpu/u_rf/pc[25]_i_1/I1
+    SLICE_X51Y51         LUT4 (Prop_lut4_I1_O)        0.097     8.325 r  u_cpu/u_rf/pc[25]_i_1/O
+                         net (fo=1, routed)           0.000     8.325    u_cpu/pc_next[25]
+    SLICE_X51Y51         FDCE                                         r  u_cpu/pc_reg[25]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  clk (IN)
+                         net (fo=255, unset)          0.669    10.669    u_cpu/clk
+    SLICE_X51Y51         FDCE                                         r  u_cpu/pc_reg[25]/C
+                         clock pessimism              0.000    10.669    
+                         clock uncertainty           -0.035    10.633    
+    SLICE_X51Y51         FDCE (Setup_fdce_C_D)        0.032    10.665    u_cpu/pc_reg[25]
+  -------------------------------------------------------------------
+                         required time                         10.665    
+                         arrival time                          -8.325    
+  -------------------------------------------------------------------
+                         slack                                  2.340    
+
+
+
+

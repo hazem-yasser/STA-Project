@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZedBoard Signal Filter Explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical explainer a student team presents to classmates and an instructor
+   IDEA an annotated board schematic: the real ZedBoard and FPGA blocks, with timing problems flagged like review markups
+   PICTURE the full block diagram of the design on the board, yellow numbered markers where each STA problem lives
+   COLOUR white ground, black ink, concrete grey planes, safety yellow only for "problem here"
+   TYPE Hanken Grotesk 500/700 for headings and text, system mono for code
+   LAYOUT title and verdict across the top, block diagram full width beneath; then one band per block, text beside its drawing; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);--mute:light-dark(#55554f,#a9a9a3);--plane:light-dark(#ecece8,#262624);--line:light-dark(#c9c9c3,#3d3d3a);--warn:#ffe600;--warnink:#111111;--ok:light-dark(#111111,#ececea)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.plane{background:var(--plane)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.12;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance;font-weight:700}
+h3{font-size:19px;line-height:1.25;margin:22px 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:19px;max-width:62ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+code{overflow-wrap:anywhere;background:var(--plane);padding:1px 5px;border-radius:3px}
+.plane code{background:var(--bg)}
+pre{overflow-x:auto;background:var(--plane);padding:12px 14px;border-left:3px solid var(--ink);margin:10px 0 14px;line-height:1.45}
+.plane pre{background:var(--bg)}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:nowrap;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{color:var(--ink);text-decoration:none;flex:none}
+nav a:hover{text-decoration:underline}
+.verdict{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.stamp{border:2px solid var(--ink);padding:16px 18px}
+.stamp>b{display:block;font-size:20px;margin-bottom:6px}
+.stamp ul{margin:6px 0 0;padding-left:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.stats div{background:var(--bg);padding:10px 12px}
+.stats b{display:block;font-size:26px;line-height:1.1;white-space:nowrap}
+.stats span{font-size:14px;color:var(--mute)}
+figure{margin:18px 0 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;height:auto;color:var(--ink)}
+.dia.w svg{min-width:680px}
+.dia.m svg{min-width:360px}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border:1.5px solid var(--ink);border-radius:20px;margin-right:6px;white-space:nowrap}
+.tag.p{background:var(--warn);color:var(--warnink);border-color:var(--warnink)}
+.mark{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--warn);color:var(--warnink);font-weight:700;font-size:14px;border:1.5px solid var(--warnink);margin-right:8px;vertical-align:-5px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{white-space:nowrap}
+.fixbox{border-top:2px solid var(--ink);margin-top:14px;padding-top:10px}
+.cp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:2px solid var(--ink)}
+.cp div{padding:14px 16px;border-right:1px solid var(--line)}
+.cp div:last-child{border-right:0}
+.cp b{display:block;font-size:18px}
+.cp .k{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+.cp ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.cp .goal{display:inline-block;margin-top:10px;font-weight:700;font-size:14px;padding:2px 8px}
+.cp .bad{background:var(--warn);color:var(--warnink)}
+.cp .good{border:1.5px solid var(--ink)}
+.q{border-left:3px solid var(--warn);padding-left:14px;margin:14px 0}
+.q b{display:block}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.cp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cp div:nth-child(2){border-right:0}.cp div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:760px){.verdict,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cp{grid-template-columns:minmax(0,1fr)}.cp div{border-right:0;border-bottom:1px solid var(--line)}table{font-size:13.5px}th,td{padding:7px 5px}.lede{font-size:17px}}
+</style>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#verdict">Verdict</a><a href="#design">The design</a><a href="#basics">STA in 2 minutes</a><a href="#p1">1 · Clock divider</a><a href="#p2">2 · Filter setup</a><a href="#p3">3 · Multicycle</a><a href="#p4">4 · Reset</a><a href="#p5">5 · Switch inputs</a><a href="#p6">6 · I/O pins</a><a href="#checkpoints">Checkpoints</a><a href="#board">On the board</a><a href="#qa">Q&amp;A</a>
+</nav>
+
+<header class="band" id="verdict">
+ <div class="wrap">
+  <div class="verdict">
+   <div>
+    <h1>One filter, six timing problems: a design small enough to explain in a minute</h1>
+    <p class="lede">Candidate 1 as written is <b>too big</b> for this task and parts of it <b>can't run on a bare ZedBoard</b>. Its core idea is good, so we keep it and cut it down: the board makes a noisy test signal, smooths it with a filter, measures how loud it is, and shows that level on the LEDs. Every block hides one classic STA problem.</p>
+    <p class="mute small">This page explains the simplified design (working name <b>ZedBoard Signal Filter</b>). All slack numbers are expected behaviour until Vivado 2019.1 on VM 1 confirms them in Checkpoint 1.</p>
+   </div>
+   <div class="stamp">
+    <b>Cut from Candidate 1</b>
+    <ul>
+     <li><b>External 40 MHz sensor + async FIFO</b>: needs a second board on the Pmod we don't have.</li>
+     <li><b>BUFGMUX clock switching</b>: hard to explain, little to see on the board.</li>
+     <li><b>200→150 MHz (4:3) crossing</b>: a whole lecture on its own.</li>
+     <li><b>ODDR forwarded clock</b>: nothing on the board receives it.</li>
+    </ul>
+    <b style="margin-top:14px">Kept</b>
+    <ul>
+     <li>MMCM 100→200 MHz, FIR filter, CE multicycle block, reset, I/O, and the Checkpoint 4 speed-grade test.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="stats" aria-label="Design at a glance">
+   <div><b>6</b><span>small Verilog modules</span></div>
+   <div><b>~250</b><span>lines of RTL (estimate)</span></div>
+   <div><b>200 MHz</b><span>main clock from MMCM</span></div>
+   <div><b>6</b><span>STA problems to fix</span></div>
+   <div><b>8 + 8 + 1</b><span>switches, LEDs, button</span></div>
+   <div><b>4</b><span>checkpoints, 4 speakers</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="band plane" id="design">
+ <div class="wrap">
+  <h2>The whole design fits on one drawing</h2>
+  <p>A <b>sample</b> is one 8-bit number. Each clock cycle at 200 MHz the test generator makes a new sample, the filter smooths it, and every 4th cycle the level meter updates. The LED bar shows how loud the smoothed signal is, and the switches pick the noise amount and the filter type. The ILA lets us watch the noisy and smooth waves live from the PC.</p>
+  <figure>
+   <div class="dia w">
+   <svg viewBox="0 0 1000 470" role="img" aria-label="Block diagram: 100 MHz oscillator into clock and reset block, test signal into 8-tap filter into level meter into LED bar, switches through input synchroniser, ILA probing filter input and output. Yellow markers 1 to 6 show where each timing problem is.">
+    <defs>
+     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+     <g id="pm"><circle r="14" fill="#ffe600" stroke="#111" stroke-width="1.5"/></g>
+    </defs>
+    <rect x="8" y="8" width="984" height="454" rx="14" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="26" y="36" font-size="15" font-weight="700" fill="currentColor">ZedBoard</text>
+    <rect x="175" y="50" width="640" height="395" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-dasharray="5 4"/>
+    <text x="190" y="74" font-size="14" fill="currentColor">Zynq-7020 programmable logic (xc7z020clg484-1)</text>
+
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+     <rect x="30" y="95" width="115" height="58" rx="4"/>
+     <rect x="30" y="215" width="115" height="58" rx="4"/>
+     <rect x="30" y="345" width="115" height="58" rx="4"/>
+     <rect x="850" y="95" width="120" height="58" rx="4"/>
+     <rect x="850" y="345" width="120" height="58" rx="4"/>
+     <rect x="200" y="95" width="160" height="58" rx="4"/>
+     <rect x="200" y="215" width="160" height="58" rx="4"/>
+     <rect x="420" y="215" width="160" height="58" rx="4"/>
+     <rect x="635" y="215" width="160" height="58" rx="4"/>
+     <rect x="635" y="345" width="160" height="58" rx="4"/>
+     <rect x="200" y="345" width="160" height="58" rx="4"/>
+     <rect x="420" y="345" width="160" height="58" rx="4" stroke-dasharray="5 4"/>
+    </g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+     <text x="87" y="120" font-weight="700">Oscillator</text><text x="87" y="139">100 MHz · Y9</text>
+     <text x="87" y="240" font-weight="700">Button</text><text x="87" y="259">BTND = reset</text>
+     <text x="87" y="370" font-weight="700">Switches</text><text x="87" y="389">SW0–SW7</text>
+     <text x="910" y="120" font-weight="700">USB-JTAG</text><text x="910" y="139">to PC (ILA)</text>
+     <text x="910" y="370" font-weight="700">LEDs</text><text x="910" y="389">LD0–LD7</text>
+     <text x="280" y="120" font-weight="700">Clock &amp; reset</text><text x="280" y="139">MMCM 100→200 MHz</text>
+     <text x="280" y="240" font-weight="700">Test signal</text><text x="280" y="259">triangle + noise</text>
+     <text x="500" y="240" font-weight="700">FIR filter</text><text x="500" y="259">8 taps, every cycle</text>
+     <text x="715" y="240" font-weight="700">Level meter</text><text x="715" y="259">every 4th cycle</text>
+     <text x="715" y="370" font-weight="700">LED bar</text><text x="715" y="389">slow display tick</text>
+     <text x="280" y="370" font-weight="700">Input sync</text><text x="280" y="389">2 flip-flops</text>
+     <text x="500" y="370" font-weight="700">ILA probe</text><text x="500" y="389">debug only</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+     <line x1="145" y1="124" x2="198" y2="124"/>
+     <line x1="145" y1="244" x2="170" y2="244"/>
+     <polyline points="170,244 170,165 240,165 240,155"/>
+     <line x1="145" y1="374" x2="198" y2="374"/>
+     <line x1="360" y1="244" x2="418" y2="244"/>
+     <line x1="580" y1="244" x2="633" y2="244"/>
+     <line x1="715" y1="273" x2="715" y2="343"/>
+     <line x1="795" y1="374" x2="848" y2="374"/>
+     <polyline points="280,345 280,275"/>
+     <polyline points="330,345 330,310 470,310 470,275"/>
+     <line x1="580" y1="374" x2="600" y2="374" stroke-dasharray="4 3"/>
+     <polyline points="600,374 600,320 830,320 830,124 848,124" stroke-dasharray="4 3"/>
+     <polyline points="530,273 530,343" stroke-dasharray="4 3"/>
+    </g>
+    <line x1="360" y1="124" x2="760" y2="124" stroke="currentColor" stroke-width="3"/><line x1="760" y1="114" x2="760" y2="134" stroke="currentColor" stroke-width="3"/>
+    <g font-size="13" fill="currentColor">
+     <text x="372" y="114">clk_200 + reset to every block</text>
+     <text x="365" y="236">sample</text>
+     <text x="585" y="236">smooth</text>
+     <text x="722" y="312">level</text>
+     <text x="805" y="366">bar</text>
+     <text x="340" y="304">mode bits</text>
+     <text x="150" y="236">rst</text>
+    </g>
+    <g font-size="14" font-weight="700" fill="#111" text-anchor="middle">
+     <use href="#pm" x="795" y="345"/><text x="795" y="350">1</text>
+     <use href="#pm" x="580" y="215"/><text x="580" y="220">2</text>
+     <use href="#pm" x="795" y="215"/><text x="795" y="220">3</text>
+     <use href="#pm" x="170" y="205"/><text x="170" y="210">4</text>
+     <use href="#pm" x="200" y="345"/><text x="200" y="350">5</text>
+     <use href="#pm" x="848" y="403"/><text x="848" y="408">6</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>Yellow markers show where each timing problem lives: 1 clock made by a counter, 2 filter too slow for one cycle, 3 multicycle path, 4 raw reset button, 5 switches not synchronised, 6 I/O pins without constraints. Dashed parts are the ILA (debug only).</figcaption>
+  </figure>
+
+  <h3>Every block in plain words</h3>
+  <div class="scroll">
+  <table>
+   <thead><tr><th>Module</th><th>What it does</th><th>Why it's in the design</th><th>Problem</th></tr></thead>
+   <tbody>
+    <tr><td class="n"><code>clk_rst</code></td><td>Turns the board's 100 MHz into 200 MHz with the MMCM, and makes a clean reset from button BTND.</td><td>Real designs never use the raw pin clock or raw button for everything.</td><td class="n"><span class="mark">4</span></td></tr>
+    <tr><td class="n"><code>sig_gen</code></td><td>Counts up and down to make a triangle wave, then adds random noise from an LFSR (a shift register that produces pseudo-random bits). Makes a new sample <b>every</b> cycle.</td><td>Gives a signal we can see on the ILA without any extra hardware.</td><td class="n">—</td></tr>
+    <tr><td class="n"><code>fir8</code></td><td>Multiplies the last 8 samples by 8 coefficients and adds them up. SW0–SW1 choose bypass, smooth or sharp coefficients.</td><td>The main datapath and the hardest timing path.</td><td class="n"><span class="mark">2</span></td></tr>
+    <tr><td class="n"><code>level_meter</code></td><td>Every 4th cycle takes the smooth sample, squares it (signal power), and keeps a running average.</td><td>Only needs a result every 4 cycles, so it shows a legal multicycle path.</td><td class="n"><span class="mark">3</span></td></tr>
+    <tr><td class="n"><code>led_bar</code></td><td>Turns the level into 0–8 lit LEDs, refreshed slowly. In v1 it runs on a clock made by a counter.</td><td>Shows the classic beginner mistake of making a clock with a counter.</td><td class="n"><span class="mark">1</span> <span class="mark">6</span></td></tr>
+    <tr><td class="n"><code>in_sync</code></td><td>Passes the switches through two flip-flops before the logic uses them. Missing in v1.</td><td>Switches change at any time, unrelated to our clock.</td><td class="n"><span class="mark">5</span></td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="basics">
+ <div class="wrap two">
+  <div>
+   <h2>STA in two minutes: data must arrive in a window</h2>
+   <p>Data leaves one flip-flop on a clock edge, passes through logic and wires, and must reach the next flip-flop at the right time.</p>
+   <p><b>Setup:</b> data must arrive a little <i>before</i> the next edge. If the logic is too long, it is late. <b>Slack</b> = required time − arrival time. Negative slack is a violation. Vivado reports the worst one as <b>WNS</b> and the sum of all as <b>TNS</b>.</p>
+   <p><b>Hold:</b> the new data must not arrive <i>too soon</i> after the same edge, or it overwrites the value being captured. Reported as <b>WHS / THS</b>.</p>
+   <p><b>Recovery / removal:</b> the same two checks, but for releasing an asynchronous reset.</p>
+   <p><b>Pulse width (WPWS):</b> the clock itself is too fast for the hardware it drives.</p>
+  </div>
+  <figure style="margin-top:0">
+   <div class="dia m">
+   <svg viewBox="0 0 520 300" role="img" aria-label="Timing diagram: clock edges at 0 and 5 nanoseconds, data launched at the first edge must settle before the setup window of the second edge and must not change during the hold window.">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <g font-size="13" fill="currentColor"><text x="10" y="64">clock</text><text x="10" y="154">data at</text><text x="10" y="170">capture FF</text></g>
+    <polyline points="90,80 110,80 110,40 210,40 210,80 310,80 310,40 410,40 410,80 500,80" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="290" y="30" width="20" height="200" fill="#ffe600" fill-opacity=".75"/>
+    <rect x="310" y="30" width="12" height="200" fill="#ffe600" fill-opacity=".4"/>
+    <polygon points="110,140 150,140 165,160 150,180 110,180" fill="none" stroke="currentColor" stroke-width="2"/>
+    <polygon points="165,160 180,140 270,140 270,180 180,180" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2"/>
+    <polyline points="270,140 500,140" fill="none" stroke="currentColor" stroke-width="2"/>
+    <polyline points="270,180 500,180" fill="none" stroke="currentColor" stroke-width="2"/>
+    <g stroke="currentColor" stroke-width="1.3" fill="none">
+     <line x1="110" y1="205" x2="270" y2="205" marker-start="url(#ar2)" marker-end="url(#ar2)"/>
+     <line x1="270" y1="250" x2="290" y2="250" marker-start="url(#ar2)" marker-end="url(#ar2)"/>
+    </g>
+    <g font-size="13" fill="currentColor" text-anchor="middle">
+     <text x="110" y="25">launch edge 0 ns</text><text x="310" y="20">capture edge 5 ns</text>
+     <text x="190" y="223">clk→Q + logic + wires</text>
+     <text x="215" y="270">slack</text>
+     <text x="300" y="290">setup | hold window</text>
+     <text x="225" y="133">new value settles</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>At 200 MHz the period is 5 ns. Everything between two flip-flops must settle inside that, minus setup time and clock uncertainty.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band plane" id="p1">
+ <div class="wrap two">
+  <div>
+   <h2><span class="mark">1</span>The LED clock made by a counter is invisible to timing</h2>
+   <p><b>Where:</b> <code>led_bar</code>. In v1 we divide 200 MHz by 4 with a 2-bit counter and use the counter's top bit as the clock of the LED logic. Many students do this.</p>
+   <p><b>Why it breaks:</b> Vivado only knows about clocks we declare. A clock made in logic is unknown, so every register on it is <b>untimed</b>. <code>check_timing</code> reports <code>no_clock</code>. That's a hidden failure: nothing shows red, but nothing is checked either.</p>
+   <p><b>When we declare it</b> with <code>create_generated_clock</code>, Vivado times it and shows the real cost: this clock goes through a flip-flop and normal routing, so it arrives late compared with clk_200. That skew causes hold risk on paths between the two clocks.</p>
+   <div class="fixbox">
+    <span class="tag">XDC fix · CP2a</span><span class="tag">RTL fix · CP2b</span>
+    <pre>create_generated_clock -name clk_led -divide_by 4 \
+  -source [get_pins u_clk/mmcm/CLKOUT0] [get_pins u_led/div_reg[1]/Q]</pre>
+    <p>Then the proper fix: no second clock at all. The counter makes a one-cycle <b>enable</b> pulse, and the LED logic runs on clk_200 but only updates when the enable is 1.</p>
+   </div>
+  </div>
+  <figure style="margin-top:0">
+   <div class="dia m">
+   <svg viewBox="0 0 520 380" role="img" aria-label="Before: a counter output drives the clock pin of the LED register through normal routing. After: the counter drives the enable pin and the LED register uses the clean global clock.">
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <text x="10" y="22" font-size="14" font-weight="700" fill="currentColor">v1: counter output used as a clock</text>
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+     <rect x="20" y="45" width="110" height="60" rx="4"/><rect x="230" y="45" width="110" height="60" rx="4"/><rect x="390" y="45" width="110" height="60" rx="4"/>
+    </g>
+    <g font-size="13" fill="currentColor" text-anchor="middle">
+     <text x="75" y="72" font-weight="700">clk_200</text><text x="75" y="90">global buffer</text>
+     <text x="285" y="72" font-weight="700">counter ÷4</text><text x="285" y="90">div_reg[1]</text>
+     <text x="445" y="72" font-weight="700">LED regs</text><text x="445" y="90">clock pin</text>
+    </g>
+    <path d="M130 75H228" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar3)"/>
+    <path d="M340 75H388" stroke="#111" stroke-width="7" stroke-opacity=".0"/>
+    <rect x="340" y="66" width="48" height="18" fill="#ffe600"/>
+    <path d="M340 75H388" stroke="#111" stroke-width="1.6" marker-end="url(#ar3)"/>
+    <text x="364" y="125" font-size="13" fill="currentColor" text-anchor="middle">late, skewed</text>
+    <text x="285" y="150" font-size="13" fill="currentColor" text-anchor="middle">check_timing: no_clock (untimed)</text>
+
+    <line x1="10" y1="180" x2="510" y2="180" stroke="currentColor" stroke-opacity=".3"/>
+    <text x="10" y="212" font-size="14" font-weight="700" fill="currentColor">v1.1: same clock, counter becomes an enable</text>
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+     <rect x="20" y="245" width="110" height="60" rx="4"/><rect x="230" y="300" width="110" height="60" rx="4"/><rect x="390" y="245" width="110" height="60" rx="4"/>
+    </g>
+    <g font-size="13" fill="currentColor" text-anchor="middle">
+     <text x="75" y="272" font-weight="700">clk_200</text><text x="75" y="290">global buffer</text>
+     <text x="285" y="327" font-weight="700">counter ÷4</text><text x="285" y="345">tick pulse</text>
+     <text x="445" y="272" font-weight="700">LED regs</text><text x="445" y="290">CE pin</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar3)">
+     <path d="M130 268H388"/><path d="M180 268V330H228"/><path d="M340 330H365V290H388"/>
+    </g>
+    <text x="255" y="258" font-size="13" fill="currentColor" text-anchor="middle">one clean clock</text>
+   </svg>
+   </div>
+   <figcaption>Before: the LED registers' clock comes out of a flip-flop. After: they share clk_200 and only update when the tick (clock enable) is high.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" id="p2">
+ <div class="wrap two">
+  <div>
+   <h2><span class="mark">2</span>The filter does 8 multiplies and 7 adds in one 5 ns cycle, and can't</h2>
+   <p><b>Where:</b> <code>fir8</code>. In v1 all multiplies and the adder tree sit between one input register and one output register.</p>
+   <p><b>Why it breaks:</b> a multiplier plus three levels of adders is roughly 7–10 ns on a <code>-1</code> device (estimate). The budget is 5 ns, so <b>WNS is clearly negative</b>. The critical path report shows most of the delay is <b>logic</b>, not wires.</p>
+   <p><b>Why not a multicycle path?</b> A new sample enters every cycle. A multicycle path is legal only when the data stays still for several cycles. Here it doesn't, so lying to the tool would break the hardware.</p>
+   <p><b>Why not a better Vivado strategy?</b> We run three strategies in CP1. They can move cells and shorten wires, but they can't remove logic levels. They help a little and still fail.</p>
+   <div class="fixbox">
+    <span class="tag">RTL fix · CP3</span>
+    <p><b>Pipelining:</b> add registers between multiply, first adds, and final add. Each stage now has about a third of the work. The output comes 3 cycles later (latency), but a new result still comes out every cycle (throughput unchanged). The registers can sit inside the DSP48 blocks (<code>MREG</code>, <code>PREG</code>).</p>
+   </div>
+  </div>
+  <figure style="margin-top:0">
+   <div class="dia m">
+   <svg viewBox="0 0 520 380" role="img" aria-label="Before: one long cloud of multiply and add logic between two registers takes about 8 nanoseconds but only 5 are allowed. After: three shorter stages each fit in 5 nanoseconds.">
+    <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+     <g id="ff"><rect width="26" height="60" fill="none" stroke="currentColor" stroke-width="1.8"/><polyline points="0,46 7,52 0,58" fill="none" stroke="currentColor" stroke-width="1.4"/></g></defs>
+    <text x="10" y="22" font-size="14" font-weight="700" fill="currentColor">v1: everything in one cycle</text>
+    <use href="#ff" x="20" y="50"/><use href="#ff" x="474" y="50"/>
+    <rect x="62" y="55" width="396" height="50" rx="22" fill="#ffe600" stroke="#111" stroke-width="1.6"/>
+    <text x="260" y="85" font-size="14" fill="#111" text-anchor="middle" font-weight="700">8 multiplies → add → add → add</text>
+    <g stroke="currentColor" stroke-width="1.3" fill="none">
+     <line x1="46" y1="130" x2="487" y2="130" marker-start="url(#ar4)" marker-end="url(#ar4)"/>
+     <line x1="46" y1="160" x2="290" y2="160" marker-start="url(#ar4)" marker-end="url(#ar4)"/>
+    </g>
+    <g font-size="13" fill="currentColor" text-anchor="middle"><text x="266" y="124">needs ≈ 8 ns (estimate)</text><text x="168" y="178">only 5 ns allowed</text></g>
+
+    <line x1="10" y1="200" x2="510" y2="200" stroke="currentColor" stroke-opacity=".3"/>
+    <text x="10" y="232" font-size="14" font-weight="700" fill="currentColor">v2: three short stages</text>
+    <use href="#ff" x="20" y="260"/><use href="#ff" x="180" y="260"/><use href="#ff" x="327" y="260"/><use href="#ff" x="474" y="260"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="54" y="268" width="118" height="44" rx="18"/><rect x="214" y="268" width="105" height="44" rx="18"/><rect x="361" y="268" width="105" height="44" rx="18"/></g>
+    <g font-size="13" fill="currentColor" text-anchor="middle">
+     <text x="113" y="295">multiply</text><text x="266" y="295">add pairs</text><text x="413" y="295">final add</text>
+     <text x="113" y="342">&lt; 5 ns</text><text x="266" y="342">&lt; 5 ns</text><text x="413" y="342">&lt; 5 ns</text>
+     <text x="260" y="370">latency +3 cycles, one result per cycle</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>Pipelining splits one long path into short ones. It is an RTL change only the designer can make: constraints and tool strategies cannot do it.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band plane" id="p3">
+ <div class="wrap two">
+  <div>
+   <h2><span class="mark">3</span>The level meter only needs a result every 4 cycles, so we tell Vivado that</h2>
+   <p><b>Where:</b> <code>level_meter</code>. Squaring a 16-bit number and adding it to an average is slow (more than 5 ns), but we only update every 4th cycle.</p>
+   <p><b>Why it breaks:</b> by default Vivado checks every path in <b>one</b> cycle. The meter fails setup even though the hardware is fine.</p>
+   <p><b>Why it's legal here:</b> both the input register and the result register only load when <code>ce4</code> is 1. Between two <code>ce4</code> pulses nothing changes, so the data really has 4 cycles (20 ns).</p>
+   <div class="fixbox">
+    <span class="tag">XDC fix · CP2a</span>
+<pre>set_multicycle_path -setup 4 -from [get_cells u_meter/x_reg*] -to [get_cells u_meter/acc_reg*]
+set_multicycle_path -hold  3 -from [get_cells u_meter/x_reg*] -to [get_cells u_meter/acc_reg*]</pre>
+    <p><span class="tag p">Hold trap</span> If we write only <code>-setup 4</code>, Vivado moves the hold check forward too, to 3 cycles after launch. Then hold needs ≈ 15 ns of delay and <b>WHS goes deeply negative</b>. We show this mistake on purpose, then add <code>-hold 3</code> to move the hold check back to the launch edge.</p>
+   </div>
+  </div>
+  <figure style="margin-top:0">
+   <div class="dia m">
+   <svg viewBox="0 0 520 330" role="img" aria-label="Waveform: clock with 5 nanosecond period, ce4 pulse every fourth cycle, data launched at the first pulse and captured at the next pulse 20 nanoseconds later. The default check at 5 nanoseconds is marked as wrong.">
+    <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <g font-size="13" fill="currentColor"><text x="8" y="58">clk_200</text><text x="8" y="118">ce4</text><text x="8" y="178">x_reg</text><text x="8" y="196">(launch)</text></g>
+    <polyline points="80,70 90,70 90,40 115,40 115,70 140,70 140,40 165,40 165,70 190,70 190,40 215,40 215,70 240,70 240,40 265,40 265,70 290,70 290,40 315,40 315,70 340,70 340,40 365,40 365,70 390,70 390,40 415,40 415,70 440,70 440,40 465,40 465,70 490,70 490,40 510,40" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <polyline points="80,130 85,130 85,105 135,105 135,130 285,130 285,105 335,105 335,130 485,130 485,105 510,105" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="80,160 135,160 142,175 135,190 80,190" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="142,175 149,160 335,160 342,175 335,190 149,190" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width="1.8"/>
+    <polyline points="342,175 349,160 510,160 M342,175 349,190 510,190" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <text x="245" y="180" font-size="13" fill="currentColor" text-anchor="middle">value A (stable 4 cycles)</text>
+    <g stroke-dasharray="4 3" stroke="currentColor" stroke-width="1.2"><line x1="90" y1="30" x2="90" y2="300"/><line x1="340" y1="30" x2="340" y2="300"/></g>
+    <line x1="140" y1="30" x2="140" y2="300" stroke="#111" stroke-width="0"/>
+    <rect x="135" y="205" width="10" height="95" fill="#ffe600"/>
+    <g stroke="currentColor" stroke-width="1.3" fill="none">
+     <line x1="90" y1="230" x2="138" y2="230" marker-end="url(#ar5)"/>
+     <line x1="90" y1="275" x2="338" y2="275" marker-end="url(#ar5)"/>
+    </g>
+    <g font-size="13" fill="currentColor">
+     <text x="152" y="234">default check: 5 ns (wrong)</text>
+     <text x="150" y="294" text-anchor="start">multicycle -setup 4: 20 ns (true)</text>
+     <text x="90" y="22" text-anchor="middle">launch</text><text x="340" y="22" text-anchor="middle">capture</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>Both registers load only on ce4, so value A is stable for 4 clock cycles and the true setup budget is 20 ns.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" id="p4">
+ <div class="wrap two">
+  <div>
+   <h2><span class="mark">4</span>Releasing the reset button at the wrong moment wakes up half the chip</h2>
+   <p><b>Where:</b> <code>clk_rst</code>. In v1 the BTND pin goes straight to the asynchronous clear pin of hundreds of 200 MHz flip-flops.</p>
+   <p><b>Why it breaks:</b> pressing reset (assertion) is safe at any time. <b>Releasing</b> it is not. If the release reaches some flip-flops just before a clock edge and others just after, they leave reset on different cycles. Vivado checks this with <b>recovery</b> (like setup) and <b>removal</b> (like hold). A raw pin with long, high-fanout routing tends to fail recovery, and without an input delay it isn't even checked.</p>
+   <div class="fixbox">
+    <span class="tag">RTL fix · CP3</span>
+    <p><b>Reset bridge:</b> two flip-flops on clk_200. Reset still <i>asserts</i> immediately (async), but <i>releases</i> only on a clock edge (sync). We cut timing only on the button-to-bridge path; everything after the bridge stays fully checked.</p>
+<pre>set_false_path -from [get_ports btn_rst] -to [get_cells u_clk/rst_sync_reg*]</pre>
+   </div>
+  </div>
+  <figure style="margin-top:0">
+   <div class="dia m">
+   <svg viewBox="0 0 520 300" role="img" aria-label="Reset bridge: the button drives the asynchronous clear of two flip-flops in a chain. A constant one shifts through on clk_200, and the second flip-flop output becomes the clean reset for the design.">
+    <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+     <g id="ff2"><rect width="70" height="80" fill="none" stroke="currentColor" stroke-width="1.8"/><polyline points="0,62 9,69 0,76" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="8" y="24" font-size="13" fill="currentColor">D</text><text x="52" y="24" font-size="13" fill="currentColor">Q</text><text x="22" y="96" font-size="12" fill="currentColor">CLR</text></g></defs>
+    <use href="#ff2" x="150" y="60"/><use href="#ff2" x="300" y="60"/>
+    <g stroke="currentColor" stroke-width="1.6" fill="none">
+     <path d="M100 80H148" marker-end="url(#ar6)"/>
+     <path d="M220 80H298" marker-end="url(#ar6)"/>
+     <path d="M370 80H500" marker-end="url(#ar6)"/>
+     <path d="M60 220H335V142" marker-end="url(#ar6)"/>
+     <path d="M185 220V142" marker-end="url(#ar6)"/>
+     <path d="M60 180H120V129H148" marker-end="url(#ar6)"/>
+     <path d="M120 180H270V129H298" marker-end="url(#ar6)"/>
+    </g>
+    <rect x="10" y="205" width="50" height="30" fill="#ffe600" stroke="#111"/>
+    <g font-size="13" fill="currentColor">
+     <text x="70" y="84" text-anchor="end">1</text>
+     <text x="66" y="175" text-anchor="end">clk_200</text>
+     <text x="35" y="225" text-anchor="middle" fill="#111" font-weight="700">BTND</text>
+     <text x="380" y="70">rst_clean</text>
+     <text x="380" y="110">to all logic</text>
+     <text x="70" y="260">press: clears both at once (async)</text>
+     <text x="70" y="280">release: the 1 reaches rst_clean after 2 clock edges (sync)</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>Asynchronous assert, synchronous release. The yellow button input is the only path we exclude from timing.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band plane" id="p5">
+ <div class="wrap two">
+  <div>
+   <h2><span class="mark">5</span>A switch can flip at any moment, so it needs a synchroniser</h2>
+   <p><b>Where:</b> the switches SW0–SW7 that choose filter type and noise level.</p>
+   <p><b>Why it breaks:</b> a person moves a switch with no relation to our 200 MHz clock. This is a <b>clock domain crossing</b> (CDC) from an asynchronous source. If the switch changes right at a clock edge, the first flip-flop can go <b>metastable</b> (stuck between 0 and 1 for a while). In v1 the switch goes straight into the filter's coefficient select.</p>
+   <p><b>What the reports show:</b> in CP2 we constrain the switches against a virtual clock <code>v_clk</code> declared asynchronous to clk_200. Then <code>report_cdc</code> lists the switch inputs as crossings with no synchroniser (expected, to confirm).</p>
+   <div class="fixbox">
+    <span class="tag">RTL fix · CP3</span>
+    <p>Two flip-flops in a row marked <code>(* ASYNC_REG = "TRUE" *)</code>, which tells Vivado to place them side by side. The second flip-flop gives the first a full cycle to settle. After this, <code>report_cdc</code> should list them as synchronised.</p>
+   </div>
+  </div>
+  <figure style="margin-top:0">
+   <div class="dia m">
+   <svg viewBox="0 0 520 260" role="img" aria-label="Two flip-flop synchroniser: switch pin into flip-flop one which may be metastable, then flip-flop two gives a clean value to the filter select.">
+    <defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="70" width="70" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="140" y="55" width="80" height="74" fill="#ffe600" stroke="#111" stroke-width="1.8"/>
+    <rect x="280" y="55" width="80" height="74" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <rect x="420" y="70" width="90" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar7)">
+     <path d="M80 92H138"/><path d="M220 92H278"/><path d="M360 92H418"/>
+     <path d="M100 185H180V131"/><path d="M180 185H320V131"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+     <text x="45" y="97" fill="currentColor">switch</text>
+     <text x="180" y="88" fill="#111" font-weight="700">FF 1</text><text x="180" y="106" fill="#111">may wobble</text>
+     <text x="320" y="88" fill="currentColor" font-weight="700">FF 2</text><text x="320" y="106" fill="currentColor">clean</text>
+     <text x="465" y="97" fill="currentColor">filter select</text>
+     <text x="60" y="190" fill="currentColor">clk_200</text>
+     <text x="250" y="30" fill="currentColor">ASYNC_REG pair, placed side by side</text>
+     <text x="250" y="230" fill="currentColor">one full cycle (5 ns) for FF 1 to settle</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>Only single-bit, slow signals can use a 2-flip-flop synchroniser. Each switch is its own bit and a human can't flip two in the same nanosecond, so this is safe here.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" id="p6">
+ <div class="wrap two">
+  <div>
+   <h2><span class="mark">6</span>Pins have timing too, and Vivado needs to know what's outside the chip</h2>
+   <p><b>Where:</b> every switch, button and LED pin.</p>
+   <p><b>Why it breaks:</b> in CP1 we only give pin locations. <code>check_timing</code> then reports <code>no_input_delay</code> and <code>no_output_delay</code>: those paths are simply not checked.</p>
+   <p><b>The fix is to describe the world honestly.</b> We use a <b>virtual clock</b> <code>v_clk</code>: a clock that exists only outside the FPGA, the one an external device would use (same method as the Sequential Full Adder lab). Then:</p>
+   <ul>
+    <li>Switch and button inputs get input delays against <code>v_clk</code>, which is declared asynchronous to clk_200 (this feeds problem 5's CDC report).</li>
+    <li>LEDs are watched by a human eye, so no external chip samples them. The honest constraint is <code>set_false_path -to</code> the LED pins, with that reason written as a comment.</li>
+    <li>Output registers go into the I/O blocks (<code>IOB = TRUE</code>) so the pin timing is short and repeatable.</li>
+   </ul>
+  </div>
+  <div>
+   <div class="fixbox" style="margin-top:0">
+    <span class="tag">XDC fix · CP2a</span>
+<pre>create_clock -name v_clk -period 10
+set_input_delay -clock v_clk -max 2.0 [get_ports {sw[*] btn_rst}]
+set_input_delay -clock v_clk -min 0.5 [get_ports {sw[*] btn_rst}]
+set_clock_groups -asynchronous -group v_clk \
+  -group [get_clocks -of [get_pins u_clk/mmcm/CLKOUT0]]
+# LEDs are read by a person, not a chip
+set_false_path -to [get_ports {led[*]}]</pre>
+    <p class="mute small">Pin names are placeholders until the RTL exists. Delay values are a teaching choice and will be stated as assumptions in the slides.</p>
+   </div>
+   <h3>Teaching point for the audience</h3>
+   <p>Not every path must be timed, but every untimed path must have a written reason. "We false-pathed it" is a good answer only when it ends with "because…".</p>
+  </div>
+ </div>
+</section>
+
+<section class="band plane" id="checkpoints">
+ <div class="wrap">
+  <h2>Four checkpoints, one speaker each</h2>
+  <p>Each checkpoint is one Vivado run on VM 1 with the same report set saved: timing summary (WNS, TNS, WHS, THS, WPWS), <code>check_timing</code>, <code>report_clock_interaction</code>, <code>report_cdc</code>, <code>report_exceptions</code>, <code>report_methodology</code>, and the worst path split into logic and net delay.</p>
+  <div class="cp">
+   <div><span class="k">Checkpoint 1 · RTL v1 + XDC v1</span><b>Find the problems</b>
+    <ul><li>Only the 100 MHz clock and pins.</li><li>Problems 1 and 6 appear as untimed paths in <code>check_timing</code>.</li><li>Problems 2 and 3 show negative WNS.</li><li>Three strategies tried; all still fail.</li></ul>
+    <span class="goal bad">Expected: WNS &lt; 0</span></div>
+   <div><span class="k">Checkpoint 2 · XDC v2, then RTL v1.1</span><b>Fix with constraints</b>
+    <ul><li>2a: generated clock (1), multicycle with the hold trap shown (3), virtual clock I/O (6).</li><li>2b: counter clock → clock enable (1).</li><li>Left: only the filter path and reset.</li></ul>
+    <span class="goal bad">Expected: WNS &lt; 0 (filter only)</span></div>
+   <div><span class="k">Checkpoint 3 · RTL v2 + XDC v3</span><b>Fix with RTL, close timing</b>
+    <ul><li>Pipelined filter (2), reset bridge (4), switch synchronisers (5).</li><li>Add ILA and re-check.</li><li>Bitstream, run on the ZedBoard.</li></ul>
+    <span class="goal good">Goal: WNS, WHS, WPWS ≥ 0</span></div>
+   <div><span class="k">Checkpoint 4 · side experiment</span><b>When does a faster FPGA help?</b>
+    <ul><li>Unpipelined filter alone, on <code>-1</code> and <code>-3</code> parts.</li><li>Sweep the clock period to find where <code>-1</code> fails but <code>-3</code> passes.</li><li>Show 200 MHz fails on both.</li></ul>
+    <span class="goal good">Answer: only within the speed-grade margin</span></div>
+  </div>
+  <h3>Why this level of complexity is right</h3>
+  <p>Like a small AES-plus-ILA project, everything here is a few short modules a classmate can picture: a counter, a shift register, a multiply-add, a square, a bar display. The interesting part is not the maths but the six timing stories, and each one has a reason the audience can repeat afterwards. The design also runs on the real board with nothing extra plugged in.</p>
+ </div>
+</section>
+
+<section class="band" id="board">
+ <div class="wrap two">
+  <div>
+   <h2>What the audience sees on the ZedBoard</h2>
+   <table>
+    <thead><tr><th>Control</th><th>Effect</th></tr></thead>
+    <tbody>
+     <tr><td class="n">SW0–SW1</td><td>Filter: bypass, smooth (low-pass), sharp (high-pass)</td></tr>
+     <tr><td class="n">SW2–SW4</td><td>Noise amount added to the triangle</td></tr>
+     <tr><td class="n">SW5–SW7</td><td>Spare (e.g. triangle speed)</td></tr>
+     <tr><td class="n">BTND</td><td>Reset</td></tr>
+     <tr><td class="n">LD0–LD7</td><td>Level bar: more LEDs = louder filtered signal</td></tr>
+     <tr><td class="n">ILA</td><td>Noisy input and filtered output as analog waveforms in Vivado</td></tr>
+    </tbody>
+   </table>
+   <p class="mute small">Pins: Y9 clock is clock-capable (MRCC, confirmed on VM 1). The switch, LED and button pins come from the ZedBoard master XDC and are rechecked before CP1.</p>
+  </div>
+  <div>
+   <h3>Live demo in 30 seconds</h3>
+   <p>Bypass mode with noise on: the ILA shows a fuzzy triangle and the LEDs flicker. Switch to smooth: the ILA shows a clean triangle a few cycles later (the pipeline latency is visible), and the bar settles. That's the moment the audience connects "pipelining" to something they saw.</p>
+   <h3>Open practical questions</h3>
+   <ul>
+    <li><b>Which machine programs the board?</b> Vivado runs on VM 1, so the ZedBoard USB-JTAG must pass through to the VMware VM (and the board's boot jumpers set to JTAG). To test before the demo.</li>
+    <li><b>Filter depth:</b> first synthesis decides whether 8 taps at 8 bits really fails 5 ns. If it passes, we widen to 12 bits or 16 taps.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band plane" id="qa">
+ <div class="wrap">
+  <h2>Questions the team leader will likely ask</h2>
+  <div class="two">
+   <div>
+    <div class="q"><b>Why not put a multicycle path on the filter too?</b>A new sample enters every cycle. Multicycle is only true when the data holds still, like the meter's ce4 registers.</div>
+    <div class="q"><b>Why did a better strategy not fix the filter?</b>Strategies move cells and shorten wires. Most of the delay is logic, which only an RTL change removes.</div>
+    <div class="q"><b>Why does <code>-setup 4</code> need <code>-hold 3</code>?</b>Moving the setup edge also moves the default hold edge. <code>-hold 3</code> brings the hold check back to the launch edge.</div>
+   </div>
+   <div>
+    <div class="q"><b>If reset assertion is async, why synchronise it?</b>Assertion is safe. Release must happen on one clock edge for every flip-flop, or the design starts in a mixed state.</div>
+    <div class="q"><b>Why not just false-path the switches?</b>The false path stops the tool from checking, but metastability is physical. The two flip-flops are what make it safe.</div>
+    <div class="q"><b>Why not use the counter clock and declare it?</b>Declaring it makes the skew visible, it doesn't remove it. A clock enable keeps one clean clock tree.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p>ZedBoard Signal Filter · STA project explainer · simplified from Candidate 1 of <code>STA_Project_Plan.md</code>. Delays and slack directions are expected behaviour, to be replaced by the measured Vivado 2019.1 numbers from each checkpoint.</p>
+ </div>
+</footer>
+
+</body>
+</html>

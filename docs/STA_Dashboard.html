@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZedBoard Signal Filter STA Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Same visual language as docs/Design_Explainer.html:
+   white ground, black ink, concrete grey planes, safety yellow ONLY where something is a problem. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);--mute:light-dark(#55554f,#a9a9a3);--plane:light-dark(#ecece8,#262624);--line:light-dark(#c9c9c3,#3d3d3a);--net:light-dark(#9a9a93,#77776f);--warn:#ffe600;--warnink:#111111}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.plane{background:var(--plane)}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.06;letter-spacing:-.02em;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(23px,2.8vw,30px);line-height:1.15;letter-spacing:-.015em;margin:0 0 10px;font-weight:700;text-wrap:balance}
+h3{font-size:18px;line-height:1.25;margin:18px 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;max-width:64ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;overflow-wrap:anywhere;background:var(--plane);padding:1px 5px;border-radius:3px}
+.plane code{background:var(--bg)}
+nav.top{display:flex;gap:6px 18px;align-items:center;white-space:nowrap;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+@media(min-width:900px){nav.top{position:sticky;top:0;z-index:5}}
+nav.top a{color:var(--ink);text-decoration:none;flex:none}
+nav.top a:hover{text-decoration:underline}
+nav.top .sp{flex:1 0 8px}
+button{font:inherit;color:inherit}
+.btn{border:1.5px solid var(--ink);background:var(--bg);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:14px;font-weight:700;flex:none}
+.btn:hover{background:var(--plane)}
+.btn:focus-visible,.stepper button:focus-visible,.pm:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* stepper */
+.stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink);margin:18px 0 0}
+.stepper button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:10px 12px;text-align:left;cursor:pointer;line-height:1.25}
+.stepper button:last-child{border-right:0}
+.stepper button b{display:block;font-size:18px}
+.stepper button span{font-size:13px;color:var(--mute)}
+.stepper button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stepper button[aria-pressed=true] span{color:var(--bg);opacity:.8}
+@media(max-width:620px){.stepper{grid-template-columns:repeat(3,minmax(0,1fr))}.stepper button:nth-child(3){border-right:0}.stepper button:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+.cphead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:20px 0 6px}
+.cphead h3{margin:0}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border:1.5px solid var(--ink);border-radius:20px;white-space:nowrap}
+.badge.bad{background:var(--warn);color:var(--warnink);border-color:var(--warnink)}
+.badge.pend{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;margin:12px 1px 0}
+.tiles div{background:var(--bg);padding:10px 12px;box-shadow:0 0 0 1px var(--line)}
+.tiles span{display:block;font-size:13px;color:var(--mute)}
+.tiles b{display:block;font-size:25px;line-height:1.15;white-space:nowrap}
+.tiles b.bad{background:var(--warn);color:var(--warnink);display:inline-block;padding:0 4px}
+.tiles b.pend{color:var(--mute);font-size:19px;font-weight:500}
+.tiles i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.tiles i.worse{color:var(--ink);font-weight:700}
+.tiles i.worse::before{content:"";display:inline-block;width:8px;height:8px;background:var(--warn);border:1px solid var(--warnink);margin-right:5px;vertical-align:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:16px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+ul.plist{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+ul.plist li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+ul.plist li small{grid-column:2/4;color:var(--mute);font-size:13.5px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--warn);color:var(--warnink);font-weight:700;font-size:13px;border:1.5px solid var(--warnink)}
+.st{font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:20px;border:1.5px solid var(--ink);white-space:nowrap}
+.st.open{background:var(--warn);color:var(--warnink);border-color:var(--warnink)}
+.st.partial{border-style:dashed}
+.st.fixed{background:var(--ink);color:var(--bg)}
+.st.pending,.st.na{border-style:dotted;color:var(--mute);border-color:var(--mute)}
+.note{border-left:3px solid var(--ink);padding:6px 12px;margin:12px 0;font-size:15px}
+/* HTML bar charts */
+.chart{margin-top:10px}
+.chart .row{display:grid;grid-template-columns:minmax(104px,152px) minmax(0,1fr);gap:8px;align-items:center;min-height:30px}
+.chart .lab{font-size:13.5px;line-height:1.2}
+.chart .track{position:relative;height:22px}
+.chart .zero{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.chart .bar{position:absolute;top:3px;height:16px;border:1.5px solid var(--warnink);background:var(--warn)}
+.chart .bar.pos{background:var(--ink);border-color:var(--ink)}
+.chart .bar.neg{border-radius:4px 0 0 4px}
+.chart .bar.pos{border-radius:0 4px 4px 0}
+.chart .val{position:absolute;top:1px;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chart .pendbar{position:absolute;top:3px;height:16px;border:1.5px dashed var(--mute);border-radius:4px}
+.axis{display:grid;grid-template-columns:minmax(104px,152px) minmax(0,1fr);gap:8px;font-size:12px;color:var(--mute)}
+.axis div{position:relative;height:16px}
+.axis div span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.stack{position:absolute;top:3px;height:16px;display:flex;gap:2px}
+.stack .lg{background:var(--ink);border-radius:4px 0 0 4px}
+.stack .nt{background:var(--net);border-radius:0 4px 4px 0}
+.budget{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin-top:8px}
+.legend i{display:inline-block;width:14px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.twoc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.twoc{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.r,th.r{text-align:right}
+.tscroll{overflow-x:auto}
+.tscroll table{min-width:560px}
+mark{background:var(--warn);color:var(--warnink);padding:0 3px}
+/* svg */
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;height:auto;color:var(--ink)}
+.dia.w svg{min-width:680px}
+.dia.m svg{min-width:520px}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif}
+.pm{cursor:pointer}
+.pm circle{transition:r .12s}
+.pm:hover circle,.pm.on circle{stroke-width:3}
+.toggle{display:inline-flex;border:2px solid var(--ink);margin:6px 0 12px;flex-wrap:wrap}
+.toggle button{background:var(--bg);border:0;padding:7px 14px;cursor:pointer;font-weight:700;font-size:14px}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panel{border:2px solid var(--ink);padding:14px 16px;margin-top:14px;background:var(--bg)}
+.panel h3{margin-top:0}
+.panel dl{margin:0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px}
+.panel dt{font-weight:700}
+.panel dd{margin:0}
+@media(max-width:520px){.panel dl{grid-template-columns:minmax(0,1fr)}.panel dt{margin-top:6px}}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pbtns button{border:1.5px solid var(--ink);background:var(--bg);border-radius:20px;padding:3px 10px;font-size:13.5px;cursor:pointer}
+.pbtns button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pending-box{border:2px dashed var(--mute);padding:16px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.lede{font-size:16.5px}.tiles b{font-size:21px}}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+ <a href="#stepper">Checkpoints</a><a href="#slack">WNS / TNS</a><a href="#split">Logic vs net</a><a href="#strategy">Strategies</a><a href="#hold">Hold trap</a><a href="#blocks">Problems map</a><a href="#cp4">CP4 sweep</a>
+ <span class="sp"></span>
+ <button class="btn" id="themeBtn" type="button" aria-label="Switch colour theme">Theme: auto</button>
+</nav>
+
+<header class="band" id="stepper">
+ <div class="wrap">
+  <h1>ZedBoard Signal Filter: timing, checkpoint by checkpoint</h1>
+  <p class="lede">Every number below comes from a Vivado 2019.1 report in <code>Design_1/cp*/</code> on <code>xc7z020clg484-1</code> at 200 MHz. Pick a checkpoint to see its headline numbers, the change from the step before, and which of the six problems are still open.</p>
+  <div class="stepper" role="group" aria-label="Checkpoint" id="stepBtns"></div>
+  <div class="cphead"><h3 id="cpTitle"></h3><span id="cpBadge" class="badge"></span></div>
+  <p class="small mute" id="cpSub"></p>
+  <div class="tiles" id="cpTiles" aria-live="polite"></div>
+  <div class="cols">
+   <div>
+    <h3>What changed</h3>
+    <p id="cpWhat"></p>
+    <p class="small"><span class="mute">Command:</span> <code id="cpCmd"></code></p>
+    <div class="note" id="cpTake"></div>
+   </div>
+   <div>
+    <h3>The six problems at this checkpoint</h3>
+    <ul class="plist" id="cpProblems"></ul>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band plane" id="slack">
+ <div class="wrap">
+  <h2>Worst and total negative slack, every run</h2>
+  <p>Bars left of the black line are failing (yellow). WNS is the single worst path; TNS adds up every failing endpoint, so it shows how <i>many</i> paths fail. The two use different scales, so they get separate charts. A dashed outline means the run is still pending.</p>
+  <div class="twoc">
+   <div><h3>WNS (ns)</h3><div class="chart" id="wnsChart"></div></div>
+   <div><h3>TNS (ns)</h3><div class="chart" id="tnsChart"></div></div>
+  </div>
+  <p class="small mute">CP1 to CP2a: TNS drops from -146.5 to -53.3 ns because 32 false failures (the meter's 4-cycle path) disappear, while WNS stays put: the FIR is still the worst path.</p>
+ </div>
+</section>
+
+<section class="band" id="split">
+ <div class="wrap">
+  <h2>Critical path: logic delay vs wire delay</h2>
+  <p>Each bar is the worst setup path of a run, split into cell (logic) delay and routing (net) delay. The dashed line is the 5.0 ns clock period. In CP1 Default, <b>logic alone is longer than the period</b>, so no placement or routing can make it fit.</p>
+  <div class="chart" id="splitChart"></div>
+  <div class="legend"><span><i style="background:var(--ink)"></i>logic (cells)</span><span><i style="background:var(--net)"></i>net (routing)</span><span><i style="border-left:2px dashed var(--ink);border-radius:0;width:2px"></i> 5.0 ns period</span></div>
+ </div>
+</section>
+
+<section class="band plane" id="strategy">
+ <div class="wrap">
+  <h2>Implementation strategies on RTL v1 (CP1)</h2>
+  <p>Same RTL, same constraints, three Vivado directive sets. The best one wins back 0.328 ns of a 4.896 ns deficit.</p>
+  <div class="chart" id="stratChart"></div>
+  <div class="tscroll" style="margin-top:14px"><table id="stratTable"></table></div>
+ </div>
+</section>
+
+<section class="band" id="hold">
+ <div class="wrap">
+  <h2>The multicycle hold trap</h2>
+  <p>The level meter loads only every 4th clock, so its path gets <code>-setup 4</code>. Switch between the correct constraint and the common mistake. The routed design (CP2a) is the same in both cases; only the hold check moves.</p>
+  <div class="toggle" role="group" aria-label="Multicycle constraint">
+   <button type="button" id="htOk" aria-pressed="true">-setup 4 -hold 3</button>
+   <button type="button" id="htBad" aria-pressed="false">-setup 4 only</button>
+  </div>
+  <div class="tiles" id="htTiles"></div>
+  <figure style="margin:16px 0 0">
+   <div class="dia m"><svg id="htSvg" viewBox="0 0 680 240" role="img" aria-label="Clock waveform with launch edge, setup capture edge and hold check edge"></svg></div>
+   <figcaption class="small mute" id="htCap"></figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band plane" id="blocks">
+ <div class="wrap">
+  <h2>Where the six problems live</h2>
+  <p>Select a yellow marker (or a button below) to see the problem, the Vivado evidence, the fix, and its state at each checkpoint.</p>
+  <figure style="margin:0">
+   <div class="dia w">
+   <svg viewBox="0 0 1000 470" role="group" aria-label="Block diagram with six clickable problem markers">
+    <defs>
+     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+    </defs>
+    <rect x="8" y="8" width="984" height="454" rx="14" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="26" y="36" font-size="15" font-weight="700" fill="currentColor">ZedBoard</text>
+    <rect x="175" y="50" width="640" height="395" rx="6" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-dasharray="5 4"/>
+    <text x="190" y="74" font-size="14" fill="currentColor">Zynq-7020 programmable logic (xc7z020clg484-1)</text>
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+     <rect x="30" y="95" width="115" height="58" rx="4"/><rect x="30" y="215" width="115" height="58" rx="4"/><rect x="30" y="345" width="115" height="58" rx="4"/>
+     <rect x="850" y="95" width="120" height="58" rx="4"/><rect x="850" y="345" width="120" height="58" rx="4"/>
+     <rect x="200" y="95" width="160" height="58" rx="4"/><rect x="200" y="215" width="160" height="58" rx="4"/><rect x="420" y="215" width="160" height="58" rx="4"/>
+     <rect x="635" y="215" width="160" height="58" rx="4"/><rect x="635" y="345" width="160" height="58" rx="4"/><rect x="200" y="345" width="160" height="58" rx="4"/>
+     <rect x="420" y="345" width="160" height="58" rx="4" stroke-dasharray="5 4"/>
+    </g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+     <text x="87" y="120" font-weight="700">Oscillator</text><text x="87" y="139">100 MHz · Y9</text>
+     <text x="87" y="240" font-weight="700">Button</text><text x="87" y="259">BTND = reset</text>
+     <text x="87" y="370" font-weight="700">Switches</text><text x="87" y="389">SW0–SW7</text>
+     <text x="910" y="120" font-weight="700">USB-JTAG</text><text x="910" y="139">to PC (ILA)</text>
+     <text x="910" y="370" font-weight="700">LEDs</text><text x="910" y="389">LD0–LD7</text>
+     <text x="280" y="120" font-weight="700">Clock &amp; reset</text><text x="280" y="139">MMCM 100→200 MHz</text>
+     <text x="280" y="240" font-weight="700">Test signal</text><text x="280" y="259">triangle + noise</text>
+     <text x="500" y="240" font-weight="700">FIR filter</text><text x="500" y="259">8 taps, every cycle</text>
+     <text x="715" y="240" font-weight="700">Level meter</text><text x="715" y="259">every 4th cycle</text>
+     <text x="715" y="370" font-weight="700">LED bar</text><text x="715" y="389">slow display tick</text>
+     <text x="280" y="370" font-weight="700">Input sync</text><text x="280" y="389">2 flip-flops (v2)</text>
+     <text x="500" y="370" font-weight="700">ILA probe</text><text x="500" y="389">debug only (v2)</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+     <line x1="145" y1="124" x2="198" y2="124"/><line x1="145" y1="244" x2="170" y2="244"/>
+     <polyline points="170,244 170,165 240,165 240,155"/><line x1="145" y1="374" x2="198" y2="374"/>
+     <line x1="360" y1="244" x2="418" y2="244"/><line x1="580" y1="244" x2="633" y2="244"/>
+     <line x1="715" y1="273" x2="715" y2="343"/><line x1="795" y1="374" x2="848" y2="374"/>
+     <polyline points="280,345 280,275"/><polyline points="330,345 330,310 470,310 470,275"/>
+     <line x1="580" y1="374" x2="600" y2="374" stroke-dasharray="4 3"/>
+     <polyline points="600,374 600,320 830,320 830,124 848,124" stroke-dasharray="4 3"/>
+     <polyline points="530,273 530,343" stroke-dasharray="4 3"/>
+    </g>
+    <line x1="360" y1="124" x2="760" y2="124" stroke="currentColor" stroke-width="3"/><line x1="760" y1="114" x2="760" y2="134" stroke="currentColor" stroke-width="3"/>
+    <g font-size="13" fill="currentColor">
+     <text x="372" y="114">clk_200 + reset to every block</text><text x="365" y="236">sample</text><text x="585" y="236">smooth</text>
+     <text x="722" y="312">level</text><text x="805" y="366">bar</text><text x="340" y="304">mode bits</text><text x="150" y="236">rst</text>
+    </g>
+    <g id="markers" font-size="15" font-weight="700" text-anchor="middle"></g>
+   </svg>
+   </div>
+  </figure>
+  <div class="pbtns" id="pBtns" role="group" aria-label="Problems"></div>
+  <div class="panel" id="pPanel" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="band" id="cp4">
+ <div class="wrap">
+  <h2>CP4: would a faster FPGA help?</h2>
+  <p>Side experiment: the <b>unpipelined</b> FIR alone, out of context, on speed grade -1 (ZedBoard) and -3 (fastest Zynq-7020), across a sweep of clock periods. Where does -3 pass while -1 fails, and does either pass at 5.0 ns (200 MHz)?</p>
+  <div id="cp4Area"></div>
+ </div>
+</section>
+
+<footer class="band plane">
+ <div class="wrap">
+  <p>ZedBoard Signal Filter · STA dashboard · numbers from <code>Design_1/cp1</code>, <code>cp2</code>, <code>cp3</code>, <code>cp4</code>, <code>sim/sim_result.txt</code>. Full write-up with report excerpts: <code>docs/REPORT.md</code>. All values live in one <code>DATA</code> object at the top of the script; <code>null</code> entries show as "pending".</p>
+ </div>
+</footer>
+
+<script>
+{
+/* ==== DATA START ==== */
+// Every number is copied from a Vivado 2019.1 report. Fields mirror metrics.csv.
+// To fill CP3: set runs.cp3_final from cp3/final/metrics.csv.
+// CP4: one entry per run (grade, period, wns, tns, failEp, logic, net, levels)
+//   one entry per cp4/g<grade>_p<period>/metrics.csv (wns=WNS, tns=TNS, failEp=setup_fail_ep, logic=crit_logic_ns, net=crit_net_ns, levels=crit_levels).
+const DATA = {
+  period: 5.0,
+  runs: {
+    cp1_default: { label: "CP1 Default", src: "cp1/default/metrics.csv",
+      wns: -4.896, tns: -146.524, failEp: 45, whs: 0.164, ths: 0.000, wpws: 2.000, noClock: 8, unconstrained: 16,
+      crit: { total: 9.912, logic: 5.186, net: 4.726, levels: 14, start: "u_fir/tap_reg[6][1]/C", end: "u_fir/y_out_reg[12]/D" }, lutFf: "531 / 200" },
+    cp1_explore: { label: "CP1 Explore", src: "cp1/explore/metrics.csv",
+      wns: -4.737, tns: -145.105, failEp: 45, whs: 0.164, ths: 0.000, wpws: 2.000, noClock: 8, unconstrained: 16,
+      crit: { total: 9.673, logic: 5.762, net: 3.911, levels: 15, start: "u_fir/tap_reg[2][0]_replica_2/C", end: "u_fir/y_out_reg[11]/D" }, lutFf: "551 / 219" },
+    cp1_erppo: { label: "CP1 ExplorePostRoutePhysOpt", short: "CP1 ExplPRPO", src: "cp1/explorepostroutephysopt/metrics.csv",
+      wns: -4.568, tns: -143.109, failEp: 45, whs: 0.008, ths: 0.000, wpws: 2.000, noClock: 8, unconstrained: 16,
+      crit: { total: 9.546, logic: 5.274, net: 4.272, levels: 13, start: "u_fir/coef_reg[5][7]_rep__0_replica/C", end: "u_fir/y_out_reg[12]/D" }, lutFf: "551 / 219" },
+    cp2a: { label: "CP2a", src: "cp2/cp2a/metrics.csv",
+      wns: -4.924, tns: -53.342, failEp: 13, whs: 0.093, ths: 0.000, wpws: 2.000, noClock: 0, unconstrained: 0,
+      crit: { total: 9.699, logic: 4.736, net: 4.963, levels: 12, start: "u_fir/tap_reg[4][2]/C", end: "u_fir/y_out_reg[12]/D" } },
+    cp2b: { label: "CP2b", src: "cp2/cp2b/metrics.csv",
+      wns: -5.024, tns: -53.615, failEp: 13, whs: 0.170, ths: 0.000, wpws: 2.000, noClock: 0, unconstrained: 0,
+      crit: { total: 9.928, logic: 5.508, net: 4.420, levels: 12, start: "u_fir/coef_reg[5][1]/C", end: "u_fir/y_out_reg[12]/D" } },
+    cp3_attempt1: { label: "CP3 attempt 1", src: "cp3/attempt1_lut_mult/metrics.csv",
+      wns: -0.147, tns: -0.501, failEp: 5, whs: 0.046, ths: 0.000, wpws: 1.116, noClock: 0, unconstrained: 0,
+      crit: { total: 5.124, logic: 2.866, net: 2.257, levels: 8, start: "u_fir/tap_reg[1][1]/C", end: "u_fir/p_reg_reg[1][15]/D" } },
+    cp3_final: { label: "CP3 final", src: "cp3/final/metrics.csv",
+      wns: 0.281, tns: 0.000, failEp: 0, whs: 0.049, ths: 0.000, wpws: 1.116, noClock: 0, unconstrained: 0,
+      crit: { total: 4.658, logic: 1.076, net: 3.582, levels: 5, start: "dbg_hub/.../U_RD_ABORT_FLAG/G_NEG_EDGE.flag_reg/C (ILA debug hub)", end: "dbg_hub/.../auto_sl_drdy_reg/D" }, lutFf: "1229 / 2010" }
+  },
+  chartOrder: ["cp1_default", "cp1_explore", "cp1_erppo", "cp2a", "cp2b", "cp3_attempt1", "cp3_final"],
+  chartLabels: { cp3_final: "CP3 final" },
+  strategies: ["cp1_default", "cp1_explore", "cp1_erppo"],
+  holdTrap: {
+    src: "cp2/cp2a/reports/hold_mcp_correct.rpt, hold_trap_setup_only.rpt, hold_trap_timing_summary.rpt",
+    path: "u_meter/acc_reg_reg[3]/C -> u_meter/acc_reg_reg[4]/D", dataPath: 0.412,
+    correct:   { slack: 0.263,   requirement: 0.0,  checkEdge: 0,  whs: 0.093,   ths: 0.000,    holdFailEp: 0 },
+    setupOnly: { slack: -14.803, requirement: 15.0, checkEdge: 15, whs: -14.803, ths: -471.968, holdFailEp: 32 }
+  },
+  sim: { cycles: 2941, mismatches: 0, latency: 3 },
+  // problem states per checkpoint: open | partial | fixed | pending | na
+  checkpoints: [
+    { id: "cp1", tab: "CP1", sub: "baseline", run: "cp1_default",
+      title: "CP1 Baseline: RTL v1, board clock only",
+      what: "Nothing fixed. The only timing constraint is the 100 MHz board clock; Vivado derives the 200 MHz MMCM clock. Three implementation strategies were tried (see the strategy section).",
+      cmd: "./scripts/vm.sh run cp1 Default",
+      take: "The summary looks like one big setup problem, but check_timing shows 8 LED registers with no clock and 16 unconstrained endpoints. Fix the constraints before trusting WNS.",
+      states: ["open", "open", "open", "open", "open", "open"],
+      notes: ["8 no_clock pins, LED path slack inf", "-4.896 ns, logic 5.186 ns > 5 ns", "-3.521 ns on a real 20 ns path", "recovery/removal: no paths timed", "no input delay, no synchroniser", "6 inputs, 8 outputs without delay"] },
+    { id: "cp2a", tab: "CP2a", sub: "constraints", run: "cp2a",
+      title: "CP2a Constraints only: RTL v1, cp2a.xdc",
+      what: "Generated clock clk_led on the counter output, virtual clock v_clk with input delays, asynchronous clock groups, false path to the LEDs, multicycle -setup 4 -hold 3 on the level meter.",
+      cmd: "./scripts/vm.sh run cp2a",
+      take: "Correct constraints removed 32 false failures (TNS -146.5 to -53.3 ns) and exposed 0.982 ns of skew on the counter clock. Only the FIR still fails: a real RTL problem.",
+      states: ["partial", "open", "fixed", "open", "partial", "fixed"],
+      notes: ["timed now: hold +0.157 ns with 0.907 ns skew", "-4.924 ns, 13 endpoints", "MCP applied: worst into acc_reg +2.826 ns", "still raw; one removal check +1.661 ns by accident", "described as async; RTL still unsynchronised", "0 no_input_delay, LEDs false-pathed"] },
+    { id: "cp2b", tab: "CP2b", sub: "clock enable", run: "cp2b",
+      title: "CP2b Clock enable: RTL v1.1, cp2b.xdc",
+      what: "led_bar uses a one-cycle tick as a clock enable on clk_200 instead of a counter-made clock. The LED-clock constraint is not in cp2b.xdc.",
+      cmd: "./scripts/vm.sh run cp2b",
+      take: "One clock domain, LED-path skew down from 0.982 to -0.058 ns. The 0.1 ns WNS change against CP2a is placement noise on the unchanged FIR.",
+      states: ["fixed", "open", "fixed", "open", "partial", "fixed"],
+      notes: ["clock enable, skew -0.058 ns", "-5.024 ns, 13 endpoints", "MCP kept", "recovery/removal: no paths timed", "async group only; RTL still unsynchronised", "unchanged"] },
+    { id: "cp3", tab: "CP3", sub: "RTL v2 + board", run: "cp3_final", fallback: "cp3_attempt1",
+      title: "CP3 Timing-clean design: RTL v2, cp3.xdc, ILA, bitstream",
+      what: "Pipelined FIR, reset bridge (async assert, sync release), 2-FF synchronisers on the switches, clock-enable LED bar, LED registers in IOBs, ILA on sample and y.",
+      cmd: "./scripts/vm.sh run cp3",
+      take: "Attempt 1 missed by 0.147 ns: pipelining cut the FIR path from 9.9 to 5.1 ns, but Vivado built the 8x8 multiplies from LUTs (SYNTH-9). Recovery/removal is now timed and passes (+0.271 / +0.367 ns).",
+      takeFinal: "With (* use_dsp = \"yes\" *) the multiplies move into DSP48 blocks and every check passes: WNS +0.281, WHS +0.049, WPWS +1.116 ns, TNS 0. The worst path left is inside the ILA debug hub, not the design. Recovery +0.484 / removal +0.325 ns over 183 reset endpoints.",
+      states: ["fixed", "partial", "fixed", "fixed", "fixed", "fixed"],
+      statesFinal: ["fixed", "fixed", "fixed", "fixed", "fixed", "fixed"],
+      notes: ["clock enable", "DSP48 multipliers: FIR closes (attempt 1 with LUT multipliers: -0.147 ns)", "MCP kept", "reset bridge: recovery +0.484, removal +0.325 ns", "in_sync + ASYNC_REG (report_cdc cannot check it)", "IOB LED registers"] },
+    { id: "cp4", tab: "CP4", sub: "speed grade", run: null,
+      title: "CP4 Side experiment: unpipelined FIR, -1 vs -3",
+      what: "fir8 v1 alone, out of context, ExplorePostRoutePhysOpt, on xc7z020clg484-1 and -3, for a sweep of clock periods. Not comparable with CP1 to CP3 (different scope).",
+      cmd: "./scripts/vm.sh run cp4 1 5.0   (and cp4 3 5.0, ...)",
+      take: "At 200 MHz the unpipelined filter fails on both grades: -1 by 4.985 ns, -3 by 2.353 ns (its logic alone is 4.360 ns). The -3 part closes at 7.5 ns (133 MHz), the -1 part only at 10.5 ns (95 MHz). For any target between 7.5 and 10.0 ns, buying the -3 part would have been enough; for 5 ns only pipelining works.",
+      states: ["na", "open", "na", "na", "na", "na"],
+      notes: ["not in this experiment", "fails at 5 ns on both grades: -1 -4.985, -3 -2.353 ns", "", "", "", ""] }
+  ],
+  problems: [
+    { n: 1, title: "Counter-made LED clock", block: "LED bar", check: "no_clock", x: 795, y: 345,
+      where: "rtl/v1/led_bar.v: div_reg[1] (200 MHz / 4) clocks the LED register.",
+      evidence: "CP1 check_timing: 8 register pins with no clock (u_led/led_reg[*]/C), 16 unconstrained endpoints, LED path slack inf, methodology TIMING-17 x8. CP2a with the clock declared: setup +0.684 ns, hold +0.157 ns, clock skew 0.982 / 0.907 ns.",
+      fix: "CP2a: create_generated_clock -divide_by 4 on div_reg_reg[1]/Q (makes it visible). CP2b: RTL v1.1 turns the counter into a one-cycle tick used as a clock enable on clk_200 (skew -0.058 ns).",
+      reports: "cp1/default/reports/check_timing.rpt, cp2/cp2a/reports/path_led_setup.rpt, cp2/cp2b/reports/path_led_setup.rpt" },
+    { n: 2, title: "FIR too long for 5 ns", block: "FIR filter", check: "setup", x: 580, y: 215,
+      where: "rtl/v1/fir8.v: 8 multiplies and a 3-level adder tree in one 5 ns cycle.",
+      evidence: "CP1: slack -4.896 ns, data path 9.912 ns (logic 5.186 / net 4.726), 14 levels. Logic alone exceeds the period. Strategies gain only 0.328 ns. CP3 attempt 1 (pipelined, LUT multipliers): -0.147 ns on one 8x8 multiply, 5.124 ns.",
+      fix: "RTL v2: 3 pipeline stages (products, pairs, pairs of pairs). Simulation: 2941 cycles, 0 mismatches against v1 delayed 3 cycles. CP3 final adds (* use_dsp = \"yes\" *): the multiplies move into DSP48 blocks (SYNTH-9 gone) and the design closes with WNS +0.281 ns.",
+      reports: "cp1/default/reports/path_fir_setup.rpt, cp3/attempt1_lut_mult/reports/timing_setup_top10.rpt, sim/sim_result.txt" },
+    { n: 3, title: "Multicycle path on the meter", block: "Level meter", check: "setup + hold trap", x: 795, y: 215,
+      where: "rtl/common/level_meter.v: x_reg and acc_reg load only on ce4 (every 4th cycle): a real 20 ns path.",
+      evidence: "CP1: x_reg -> acc_reg slack -3.521 ns (8.507 ns, 68% logic, DSP48E1 + 7 CARRY4); all 32 acc_reg bits fail. CP2a: worst into acc_reg +2.826 ns (the 1-cycle CE path). Forgetting -hold 3: WHS -14.803 ns, 32 endpoints.",
+      fix: "cp2a/cp2b/cp3.xdc, multicycle section: set_multicycle_path -setup 4 and -hold 3, -from x_reg/acc_reg -to acc_reg/D only.",
+      reports: "cp1/default/reports/path_meter_setup.rpt, cp2/cp2a/reports/hold_trap_setup_only.rpt" },
+    { n: 4, title: "Raw asynchronous reset", block: "Clock & reset", check: "recovery / removal", x: 170, y: 205,
+      where: "rtl/v1/clk_rst.v: assign rst = btn_rst; the button drives every async clear directly.",
+      evidence: "CP1 and CP2b: recovery/removal 'No timing paths found': not timed, not safe. CP2a: one removal check +1.661 ns only because clk_led escaped the clock group. CP3 attempt 1 with the bridge: recovery +0.271 ns, removal +0.367 ns over 195 endpoints.",
+      fix: "RTL v2: 2-FF reset bridge (async assert, sync release, also on MMCM not locked). cp3.xdc: false path only into rst_sync_reg; its output keeps full recovery/removal checks.",
+      reports: "cp1/default/reports/timing_recovery_removal.rpt, cp3/attempt1_lut_mult/reports/timing_recovery_removal.rpt" },
+    { n: 5, title: "Unsynchronised switches", block: "Input sync", check: "CDC / metastability", x: 200, y: 345,
+      where: "rtl/v1/top.v: sw[1:0] (mode) and sw[4:2] (noise) feed 200 MHz logic directly.",
+      evidence: "CP1: 6 inputs with no input delay. CP2a/b: v_clk -> clk_200 'Ignored, Asynchronous Groups'. report_cdc says 'All paths are Safely Timed' in every run, and in CP3 lists only ILA debug-hub crossings: it does not analyse port inputs on a virtual clock, so STA cannot prove metastability safety.",
+      fix: "RTL v2: in_sync, a 2-FF synchroniser per switch with ASYNC_REG. XDC: v_clk + input delays + set_clock_groups -asynchronous.",
+      reports: "cp1/default/reports/check_timing.rpt, cp2/cp2b/reports/clock_interaction.rpt, cp3/attempt1_lut_mult/reports/cdc.rpt" },
+    { n: 6, title: "Unconstrained I/O", block: "LEDs and inputs", check: "no_input / no_output delay", x: 848, y: 403,
+      where: "xdc/board.xdc places the pins, but in CP1 nothing gives them timing.",
+      evidence: "CP1 check_timing: 6 input ports with no input delay, 8 ports with no output delay. CP2a: 0 and 0; 8 outputs with a false path (MEDIUM, intended).",
+      fix: "set_input_delay against v_clk (0.5 / 2.0 ns teaching values); set_false_path -to led[*] (read by a human eye); cp3.xdc adds IOB TRUE on the LED registers.",
+      reports: "cp1/default/reports/check_timing.rpt, cp2/cp2a/reports/check_timing.rpt" }
+  ],
+  cp4: { runs: [
+    {grade: 1, period: 5.0, wns: -4.985, tns: -54.996, failEp: 13, logic: 5.985, net: 3.978, levels: 16},
+    {grade: 3, period: 5.0, wns: -2.353, tns: -23.553, failEp: 13, logic: 4.36, net: 3.016, levels: 15},
+    {grade: 3, period: 7.0, wns: -0.256, tns: -0.85, failEp: 5, logic: 4.076, net: 3.204, levels: 14},
+    {grade: 3, period: 7.5, wns: 0.058, tns: 0.0, failEp: 0, logic: 3.92, net: 3.507, levels: 14},
+    {grade: 1, period: 8.5, wns: -1.449, tns: -9.757, failEp: 11, logic: 5.635, net: 4.292, levels: 15},
+    {grade: 3, period: 8.5, wns: 0.679, tns: 0.0, failEp: 0, logic: 4.175, net: 3.669, levels: 14},
+    {grade: 1, period: 9.0, wns: -1.271, tns: -7.995, failEp: 10, logic: 5.895, net: 4.401, levels: 15},
+    {grade: 1, period: 9.5, wns: -0.524, tns: -2.151, failEp: 7, logic: 5.683, net: 4.319, levels: 15},
+    {grade: 1, period: 10.0, wns: -0.167, tns: -0.25, failEp: 2, logic: 5.653, net: 4.492, levels: 15},
+    {grade: 1, period: 10.5, wns: 0.019, tns: 0.0, failEp: 0, logic: 5.877, net: 4.582, levels: 15}
+  ] }
+};
+/* ==== DATA END ==== */
+
+const $ = (id) => document.getElementById(id);
+const isNum = (v) => typeof v === "number" && isFinite(v);
+const fmt = (v, d = 3) => isNum(v) ? (v > 0 ? "+" : "") + v.toFixed(d) : "pending";
+const fmtI = (v) => isNum(v) ? String(v) : "pending";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const runLabel = (k) => (DATA.runs[k] && (DATA.runs[k].short || DATA.runs[k].label)) || DATA.chartLabels[k] || k;
+const STATE_TXT = { open: "open", partial: "constrained / visible", fixed: "fixed", pending: "pending", na: "not in scope" };
+
+/* ---------- theme ---------- */
+const themes = ["auto", "light", "dark"];
+let themeIdx = 0;
+$("themeBtn").addEventListener("click", () => {
+  themeIdx = (themeIdx + 1) % 3;
+  const t = themes[themeIdx];
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  $("themeBtn").textContent = "Theme: " + t;
+});
+
+/* ---------- (a) checkpoint stepper ---------- */
+const METRICS = [
+  { k: "wns", name: "WNS (ns)", better: 1, d: 3, bad: (v) => v < 0 },
+  { k: "tns", name: "TNS (ns)", better: 1, d: 3, bad: (v) => v < 0 },
+  { k: "failEp", name: "Failing setup endpoints", better: -1, d: 0, bad: (v) => v > 0 },
+  { k: "whs", name: "WHS (ns)", better: 1, d: 3, bad: (v) => v < 0 },
+  { k: "ths", name: "THS (ns)", better: 1, d: 3, bad: (v) => v < 0 },
+  { k: "wpws", name: "WPWS (ns)", better: 1, d: 3, bad: (v) => v < 0 },
+  { k: "noClock", name: "no_clock pins", better: -1, d: 0, bad: (v) => v > 0 },
+  { k: "unconstrained", name: "Unconstrained endpoints", better: -1, d: 0, bad: (v) => v > 0 }
+];
+
+function cpRun(cp) {
+  if (!cp.run) return { run: null, key: null, isFallback: false };
+  const r = DATA.runs[cp.run];
+  if (r) return { run: r, key: cp.run, isFallback: false };
+  if (cp.fallback && DATA.runs[cp.fallback]) return { run: DATA.runs[cp.fallback], key: cp.fallback, isFallback: true };
+  return { run: null, key: cp.run, isFallback: false };
+}
+
+function cp4Pick(grade, period) {
+  if (!DATA.cp4 || !Array.isArray(DATA.cp4.runs)) return null;
+  return DATA.cp4.runs.find((r) => r.grade === grade && Math.abs(r.period - period) < 1e-6) || null;
+}
+
+function renderStepButtons() {
+  $("stepBtns").innerHTML = DATA.checkpoints.map((cp, i) =>
+    `<button type="button" data-i="${i}" aria-pressed="false"><b>${esc(cp.tab)}</b><span>${esc(cp.sub)}</span></button>`).join("");
+  $("stepBtns").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => selectCp(+b.dataset.i)));
+}
+
+function tile(name, valHtml, cls, deltaHtml) {
+  return `<div><span>${esc(name)}</span><b class="${cls}">${valHtml}</b>${deltaHtml || ""}</div>`;
+}
+
+function selectCp(i) {
+  const cp = DATA.checkpoints[i];
+  $("stepBtns").querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  $("cpTitle").textContent = cp.title;
+  $("cpWhat").textContent = cp.what;
+  $("cpCmd").textContent = cp.cmd;
+
+  const badge = $("cpBadge");
+  let tiles = "";
+  let sub = "";
+  let take = cp.take;
+  let states = cp.states;
+
+  if (cp.id === "cp4") {
+    const g1 = cp4Pick(1, DATA.period), g3 = cp4Pick(3, DATA.period);
+    sub = "Out-of-context fir8 only. Deltas against CP3 are not meaningful (different scope).";
+    tiles += tile("-1 WNS at 5.0 ns", g1 ? fmt(g1.wns) : "pending", g1 ? (g1.wns < 0 ? "bad" : "") : "pend");
+    tiles += tile("-3 WNS at 5.0 ns", g3 ? fmt(g3.wns) : "pending", g3 ? (g3.wns < 0 ? "bad" : "") : "pend");
+    tiles += tile("-1 logic / net (ns)", g1 ? g1.logic.toFixed(3) + " / " + g1.net.toFixed(3) : "pending", g1 ? "" : "pend");
+    tiles += tile("-3 logic / net (ns)", g3 ? g3.logic.toFixed(3) + " / " + g3.net.toFixed(3) : "pending", g3 ? "" : "pend");
+    if (!g1 && !g3) { badge.className = "badge pend"; badge.textContent = "pending"; }
+    else if ((g1 && g1.wns < 0) && (g3 && g3.wns < 0)) { badge.className = "badge bad"; badge.textContent = "200 MHz fails on both grades"; }
+    else { badge.className = "badge"; badge.textContent = "see sweep"; }
+  } else {
+    const cur = cpRun(cp);
+    const prev = i > 0 ? cpRun(DATA.checkpoints[i - 1]).run : null;
+    const r = cur.run;
+    if (cur.isFallback) {
+      sub = `Showing ${r.label} (${r.src}); the final run is pending.`;
+    } else if (r) {
+      sub = `Source: ${r.src}` + (r.crit ? ` · critical path ${r.crit.start} -> ${r.crit.end}` : "");
+    } else {
+      sub = "This run has not finished yet.";
+    }
+    if (cp.id === "cp3" && !cur.isFallback && r) {
+      if (cp.takeFinal) take = cp.takeFinal;
+      if (cp.statesFinal) states = cp.statesFinal;
+    }
+    METRICS.forEach((m) => {
+      const v = r ? r[m.k] : null;
+      let cls = "", valTxt, delta = "";
+      if (!isNum(v)) { cls = "pend"; valTxt = "pending"; }
+      else {
+        valTxt = m.d ? fmt(v, m.d) : String(v);
+        if (m.bad(v)) cls = "bad";
+        if (prev && isNum(prev[m.k])) {
+          const dv = v - prev[m.k];
+          const worse = dv * m.better < -1e-9;
+          const txt = Math.abs(dv) < 1e-9 ? "no change" : (dv > 0 ? "+" : "") + (m.d ? dv.toFixed(m.d) : String(dv)) + (worse ? " worse" : " better");
+          delta = `<i class="${worse ? "worse" : ""}">vs ${esc(DATA.checkpoints[i - 1].tab)}: ${txt}</i>`;
+        } else if (i > 0) {
+          delta = `<i>vs ${esc(DATA.checkpoints[i - 1].tab)}: n/a</i>`;
+        } else {
+          delta = "<i>baseline</i>";
+        }
+      }
+      tiles += tile(m.name, valTxt, cls, delta);
+    });
+    if (!r) { badge.className = "badge pend"; badge.textContent = "pending"; }
+    else if (r.wns < 0 || r.whs < 0 || r.wpws < 0) {
+      badge.className = "badge bad";
+      badge.textContent = (r.wns < 0 ? "Setup fails by " + Math.abs(r.wns).toFixed(3) + " ns" : "Hold or pulse width fails") + (cur.isFallback ? " (attempt 1, final pending)" : "");
+    } else if (r.noClock > 0 || r.unconstrained > 0) {
+      badge.className = "badge bad"; badge.textContent = "Met, but parts are untimed";
+    } else { badge.className = "badge"; badge.textContent = "All timing met"; }
+  }
+  $("cpSub").textContent = sub;
+  $("cpTiles").innerHTML = tiles;
+  $("cpTake").textContent = take;
+  $("cpProblems").innerHTML = DATA.problems.map((p, j) => {
+    const s = states[j];
+    const note = cp.notes[j];
+    return `<li><span class="num">${p.n}</span><span>${esc(p.title)}</span><span class="st ${s}">${STATE_TXT[s]}</span>${note ? `<small>${esc(note)}</small>` : ""}</li>`;
+  }).join("");
+}
+
+/* ---------- (b) WNS / TNS diverging bars ---------- */
+function barChart(el, key, unit) {
+  const keys = DATA.chartOrder;
+  const vals = keys.map((k) => DATA.runs[k] ? DATA.runs[k][key] : null).filter(isNum);
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const span = hi - lo || 1;
+  lo -= span * 0.02; hi += span * 0.18;   // room for the value label on the right
+  if (hi - 0 < span * 0.18) hi = span * 0.18;
+  const pct = (v) => ((v - lo) / (hi - lo)) * 100;
+  const z = pct(0);
+  let html = keys.map((k) => {
+    const r = DATA.runs[k];
+    const v = r ? r[key] : null;
+    const lab = runLabel(k);
+    if (!isNum(v)) {
+      return `<div class="row" title="${esc(lab)}: pending"><span class="lab">${esc(lab)}</span><div class="track"><div class="zero" style="left:${z}%"></div><div class="pendbar" style="left:${Math.max(z - 18, 0)}%;width:18%"></div><span class="val mute" style="left:${z + 1.5}%">pending</span></div></div>`;
+    }
+    const left = Math.min(pct(v), z), w = Math.max(Math.abs(pct(v) - z), 0.6);
+    const cls = v < 0 ? "bar neg" : "bar pos";
+    const valPos = v < 0 ? `left:${z + 1.5}%` : `left:${pct(v) + 1.5}%`;
+    return `<div class="row" title="${esc(lab)}: ${key.toUpperCase()} ${v.toFixed(3)} ${unit}"><span class="lab">${esc(lab)}</span><div class="track"><div class="${cls}" style="left:${left}%;width:${w}%"></div><div class="zero" style="left:${z}%"></div><span class="val" style="${valPos}">${v.toFixed(3)}</span></div></div>`;
+  }).join("");
+  html += `<div class="axis"><span></span><div><span style="left:${z}%">0</span></div></div>`;
+  el.innerHTML = html;
+}
+
+/* ---------- (c) logic vs net stacked bars ---------- */
+function splitChart() {
+  const max = 10.5;
+  const pct = (v) => (v / max) * 100;
+  const P = DATA.period;
+  let html = DATA.chartOrder.map((k) => {
+    const r = DATA.runs[k];
+    const lab = runLabel(k);
+    if (!r || !r.crit) {
+      return `<div class="row"><span class="lab">${esc(lab)}</span><div class="track"><div class="pendbar" style="left:0;width:40%"></div><span class="val mute" style="left:42%">pending</span><div class="budget" style="left:${pct(P)}%"></div></div></div>`;
+    }
+    const c = r.crit;
+    const tip = `${lab}: total ${c.total.toFixed(3)} ns = logic ${c.logic.toFixed(3)} + net ${c.net.toFixed(3)}, ${c.levels} levels`;
+    return `<div class="row" title="${esc(tip)}"><span class="lab">${esc(lab)}</span><div class="track"><div class="stack" style="left:0;width:${pct(c.total)}%"><div class="lg" style="flex:${c.logic}"></div><div class="nt" style="flex:${c.net}"></div></div><div class="budget" style="left:${pct(P)}%"></div><span class="val" style="left:${pct(c.total) + 1}%">${c.total.toFixed(2)}</span></div></div>`;
+  }).join("");
+  html += `<div class="axis"><span></span><div>${[0, 2, 4, 6, 8, 10].map((t) => `<span style="left:${pct(t)}%">${t}${t === 10 ? " ns" : ""}</span>`).join("")}</div></div>`;
+  $("splitChart").innerHTML = html;
+}
+
+/* ---------- (d) strategy sweep ---------- */
+function strategy() {
+  const ks = DATA.strategies;
+  const base = DATA.runs[ks[0]];
+  const vals = ks.map((k) => DATA.runs[k].wns);
+  const lo = Math.min(...vals) * 1.04;
+  const hi = -lo * 0.12;
+  const pct = (v) => ((v - lo) / (hi - lo)) * 100;
+  const z = pct(0);
+  $("stratChart").innerHTML = ks.map((k) => {
+    const r = DATA.runs[k];
+    return `<div class="row" title="${esc(r.label)}: WNS ${r.wns.toFixed(3)} ns"><span class="lab">${esc(runLabel(k))}</span><div class="track"><div class="bar neg" style="left:${pct(r.wns)}%;width:${z - pct(r.wns)}%"></div><div class="zero" style="left:${z}%"></div><span class="val" style="left:${pct(r.wns) + 1}%;color:var(--warnink)">${r.wns.toFixed(3)}</span></div></div>`;
+  }).join("") + `<div class="axis"><span></span><div><span style="left:${z}%">0</span><span style="left:${pct(-2)}%">-2</span><span style="left:${pct(-4)}%">-4 ns</span></div></div>`;
+  const head = "<tr><th>Strategy</th><th class=r>WNS (ns)</th><th class=r>Gain (ns)</th><th class=r>TNS (ns)</th><th class=r>Fail EP</th><th class=r>WHS (ns)</th><th class=r>Logic / net (ns)</th><th class=r>Levels</th><th>LUT / FF</th></tr>";
+  const rows = ks.map((k) => {
+    const r = DATA.runs[k];
+    const gain = r.wns - base.wns;
+    return `<tr><td>${esc(r.label)}</td><td class=r>${r.wns.toFixed(3)}</td><td class=r>${gain === 0 ? "0.000" : "+" + gain.toFixed(3)}</td><td class=r>${r.tns.toFixed(3)}</td><td class=r>${r.failEp}</td><td class=r>${r.whs < 0.05 ? "<mark>" + r.whs.toFixed(3) + "</mark>" : r.whs.toFixed(3)}</td><td class=r>${r.crit.logic.toFixed(3)} / ${r.crit.net.toFixed(3)}</td><td class=r>${r.crit.levels}</td><td>${esc(r.lutFf || "")}</td></tr>`;
+  }).join("");
+  $("stratTable").innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:8px">Logic delay stays above 5 ns in all three runs. The post-route phys_opt bought setup slack with hold margin (WHS 0.164 to 0.008 ns, marked).</caption>` + head + rows;
+}
+
+/* ---------- (e) hold trap ---------- */
+function holdTrap(mode) {
+  const H = DATA.holdTrap;
+  const c = mode === "bad" ? H.setupOnly : H.correct;
+  $("htOk").setAttribute("aria-pressed", String(mode !== "bad"));
+  $("htBad").setAttribute("aria-pressed", String(mode === "bad"));
+  const b = (v) => v < 0 ? "bad" : "";
+  $("htTiles").innerHTML =
+    tile("Meter hold slack (ns)", fmt(c.slack), b(c.slack), `<i>${esc(H.path)}</i>`) +
+    tile("Hold requirement (ns)", c.requirement.toFixed(3), "", `<i>data path is only ${H.dataPath.toFixed(3)} ns</i>`) +
+    tile("Design WHS (ns)", fmt(c.whs), b(c.whs)) +
+    tile("Design THS (ns)", fmt(c.ths), b(c.ths)) +
+    tile("Hold-failing endpoints", String(c.holdFailEp), c.holdFailEp > 0 ? "bad" : "");
+  // waveform: 0..25 ns, 5 ns period
+  const x0 = 84, sx = 22.5, X = (t) => x0 + t * sx;
+  let s = "";
+  const yC = 40, yE = 100;
+  // clock
+  let d = `M${X(0)},${yC + 20}`;
+  for (let t = 0; t < 25; t += 5) d += ` L${X(t)},${yC} L${X(t + 2.5)},${yC} L${X(t + 2.5)},${yC + 20} L${X(t + 5)},${yC + 20}`;
+  s += `<text x="8" y="${yC + 15}" font-size="13" fill="currentColor">clk_200</text><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  // ce4 pulses at the cycles before edges 0 and 20 (high around launch/capture)
+  s += `<text x="8" y="${yE + 15}" font-size="13" fill="currentColor">ce4</text>`;
+  s += `<path d="M${X(-1.5)},${yE + 20} L${X(-1)},${yE + 20} L${X(-1)},${yE} L${X(0.4)},${yE} L${X(0.4)},${yE + 20} L${X(18.5)},${yE + 20} L${X(18.5)},${yE} L${X(20.4)},${yE} L${X(20.4)},${yE + 20} L${X(25)},${yE + 20}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  // edge labels
+  for (let t = 0; t <= 20; t += 5) s += `<line x1="${X(t)}" y1="${yC - 8}" x2="${X(t)}" y2="200" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/><text x="${X(t)}" y="${yC - 12}" font-size="12" text-anchor="middle" fill="currentColor">${t} ns</text>`;
+  // launch & capture markers
+  const yM = 160;
+  s += `<line x1="${X(0)}" y1="${yM}" x2="${X(20)}" y2="${yM}" stroke="currentColor" stroke-width="2" marker-end="url(#htar)"/>`;
+  s += `<text x="${X(0)}" y="${yM + 20}" font-size="13" fill="currentColor">launch</text><text x="${X(20)}" y="${yM + 20}" font-size="13" text-anchor="end" fill="currentColor">setup capture (edge 4)</text>`;
+  const he = c.checkEdge;
+  const bad = mode === "bad";
+  s += `<g transform="translate(${X(he)},${yM + 50})"><rect x="${bad ? -150 : -4}" y="-16" width="154" height="24" rx="4" fill="${bad ? "#ffe600" : "none"}" stroke="${bad ? "#111" : "currentColor"}" stroke-width="1.5"/><text x="${bad ? -73 : 73}" y="1" font-size="13" font-weight="700" text-anchor="middle" fill="${bad ? "#111" : "currentColor"}">hold check at ${he} ns</text></g>`;
+  s += `<circle cx="${X(he)}" cy="${yM}" r="6" fill="${bad ? "#ffe600" : "currentColor"}" stroke="${bad ? "#111" : "none"}" stroke-width="1.5"/>`;
+  s = `<defs><marker id="htar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>` + s;
+  $("htSvg").innerHTML = s;
+  $("htCap").textContent = bad
+    ? `Without -hold 3 the hold check sits one cycle before the setup capture edge, at 15 ns. A ${H.dataPath} ns path would have to take 15 ns: slack ${H.setupOnly.slack} ns on all ${H.setupOnly.holdFailEp} acc_reg bits. Source: ${H.src}.`
+    : `-hold 3 moves the hold check back to the launch edge (requirement 0 ns). The same path passes hold by +${H.correct.slack} ns. Source: ${H.src}.`;
+}
+$("htOk").addEventListener("click", () => holdTrap("ok"));
+$("htBad").addEventListener("click", () => holdTrap("bad"));
+
+/* ---------- (f) problem map ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function renderMarkers() {
+  const g = $("markers");
+  DATA.problems.forEach((p, i) => {
+    const m = document.createElementNS(NS, "g");
+    m.setAttribute("class", "pm");
+    m.setAttribute("tabindex", "0");
+    m.setAttribute("role", "button");
+    m.setAttribute("aria-label", `Problem ${p.n}: ${p.title}`);
+    m.innerHTML = `<title>Problem ${p.n}: ${esc(p.title)}</title><circle cx="${p.x}" cy="${p.y}" r="17" fill="#ffe600" stroke="#111" stroke-width="1.5"/><text x="${p.x}" y="${p.y + 5}" fill="#111">${p.n}</text>`;
+    m.addEventListener("click", () => selectProblem(i));
+    m.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectProblem(i); } });
+    g.appendChild(m);
+  });
+  $("pBtns").innerHTML = DATA.problems.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="false">${p.n} · ${esc(p.title)}</button>`).join("");
+  $("pBtns").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => selectProblem(+b.dataset.i)));
+}
+function selectProblem(i) {
+  const p = DATA.problems[i];
+  document.querySelectorAll("#markers .pm").forEach((m, j) => m.classList.toggle("on", i === j));
+  $("pBtns").querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  const cps = DATA.checkpoints.map((cp) => {
+    const st = (cp.id === "cp3" && cp.statesFinal && DATA.runs.cp3_final) ? cp.statesFinal[i] : cp.states[i];
+    return `<span style="white-space:nowrap;margin-right:10px">${esc(cp.tab)} <span class="st ${st}">${STATE_TXT[st]}</span></span>`;
+  }).join(" ");
+  $("pPanel").innerHTML = `<h3><span class="num" style="margin-right:8px">${p.n}</span>${esc(p.title)} <span class="mute small">· ${esc(p.block)} · ${esc(p.check)}</span></h3>
+   <dl><dt>Problem</dt><dd>${esc(p.where)}</dd><dt>Evidence</dt><dd>${esc(p.evidence)}</dd><dt>Fix</dt><dd>${esc(p.fix)}</dd><dt>Checkpoints</dt><dd style="line-height:2">${cps}</dd><dt>Reports</dt><dd><code>${esc(p.reports)}</code></dd></dl>`;
+}
+
+/* ---------- (g) CP4 sweep ---------- */
+function cp4() {
+  const el = $("cp4Area");
+  if (!DATA.cp4 || !Array.isArray(DATA.cp4.runs) || !DATA.cp4.runs.length) {
+    el.innerHTML = `<div class="pending-box"><b>Pending.</b> The CP4 runs (<code>cp4/g1_p*</code>, <code>cp4/g3_p*</code>) have not finished. Fill <code>DATA.cp4.runs</code> and this area draws a WNS-vs-period plot for both speed grades and a table.</div>
+     <div class="tscroll" style="margin-top:14px"><table><tr><th class=r>Period (ns)</th><th class=r>f (MHz)</th><th class=r>-1 WNS (ns)</th><th class=r>-3 WNS (ns)</th><th>Verdict</th></tr><tr><td class=r>5.0</td><td class=r>200</td><td class="r mute">pending</td><td class="r mute">pending</td><td class=mute>pending (expected: both fail)</td></tr></table></div>`;
+    return;
+  }
+  const runs = DATA.cp4.runs;
+  const periods = [...new Set(runs.map((r) => r.period))].sort((a, b) => a - b);
+  const get = (g, p) => runs.find((r) => r.grade === g && Math.abs(r.period - p) < 1e-6);
+  // plot
+  const W = 640, Hh = 290, L = 56, R = 20, T = 34, B = 44;
+  const wv = runs.map((r) => r.wns);
+  let lo = Math.min(0, ...wv), hi = Math.max(0, ...wv);
+  const pad = (hi - lo || 1) * 0.1; lo -= pad; hi += pad;
+  const pMin = periods[0], pMax = periods[periods.length - 1];
+  const xs = (p) => L + (pMax === pMin ? (W - L - R) / 2 : (p - pMin) / (pMax - pMin) * (W - L - R));
+  const ys = (v) => T + (hi - v) / (hi - lo) * (Hh - T - B);
+  let s = `<line x1="${L}" x2="${W - R}" y1="${ys(0)}" y2="${ys(0)}" stroke="currentColor" stroke-width="2"/><text x="${L - 6}" y="${ys(0) + 4}" font-size="12" text-anchor="end" fill="currentColor">0</text>`;
+  [lo, hi].forEach((v) => { s += `<text x="${L - 6}" y="${ys(v) + 4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${v.toFixed(1)}</text>`; });
+  periods.forEach((p) => { s += `<line x1="${xs(p)}" x2="${xs(p)}" y1="${T}" y2="${Hh - B}" stroke="currentColor" stroke-opacity=".15"/><text x="${xs(p)}" y="${Hh - B + 18}" font-size="12" text-anchor="middle" fill="currentColor">${p}</text>`; });
+  s += `<text x="${(L + W - R) / 2}" y="${Hh - 6}" font-size="12.5" text-anchor="middle" fill="currentColor">clock period (ns)</text><text x="8" y="16" font-size="12.5" fill="currentColor">WNS (ns)</text>`;
+  [[1, ""], [3, "6 4"]].forEach(([g, dash]) => {
+    const pts = periods.map((p) => get(g, p)).filter(Boolean);
+    if (pts.length) {
+      s += `<polyline points="${pts.map((r) => xs(r.period) + "," + ys(r.wns)).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+      pts.forEach((r) => { s += `<circle cx="${xs(r.period)}" cy="${ys(r.wns)}" r="5" fill="${r.wns < 0 ? "#ffe600" : "currentColor"}" stroke="${r.wns < 0 ? "#111" : "none"}" stroke-width="1.5"><title>-${g} at ${r.period} ns: WNS ${r.wns.toFixed(3)} ns</title></circle>`; });
+      const last = pts[pts.length - 1];
+      s += `<text x="${xs(last.period) - 8}" y="${ys(last.wns) - 10}" font-size="13" font-weight="700" text-anchor="end" fill="currentColor">-${g}</text>`;
+    }
+  });
+  const rows = periods.map((p) => {
+    const a = get(1, p), c = get(3, p);
+    const cell = (r) => r ? (r.wns < 0 ? `<mark>${r.wns.toFixed(3)}</mark>` : "+" + r.wns.toFixed(3)) : '<span class="mute">not run</span>';
+    let v = "";
+    if (a && c) v = a.wns >= 0 ? "both pass" : (c.wns >= 0 ? "only -3 passes: faster FPGA helps" : "both fail");
+    else if (a) v = a.wns >= 0 ? "-1 passes (-1 limit)" : "-1 fails";
+    else if (c) v = c.wns >= 0 ? "-3 passes" : "-3 fails";
+    return `<tr><td class=r>${p}</td><td class=r>${(1000 / p).toFixed(0)}</td><td class=r>${cell(a)}</td><td class=r>${cell(c)}</td><td>${v}</td></tr>`;
+  }).join("");
+  el.innerHTML = `<figure style="margin:0"><div class="dia m"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="WNS against clock period for speed grades -1 and -3">${s}</svg></div><figcaption class="small mute">Solid line -1, dashed line -3. Yellow points fail.</figcaption></figure>
+   <div class="tscroll" style="margin-top:14px"><table><tr><th class=r>Period (ns)</th><th class=r>f (MHz)</th><th class=r>-1 WNS (ns)</th><th class=r>-3 WNS (ns)</th><th>Verdict</th></tr>${rows}</table></div>`;
+}
+
+/* ---------- init ---------- */
+renderStepButtons();
+selectCp(0);
+barChart($("wnsChart"), "wns", "ns");
+barChart($("tnsChart"), "tns", "ns");
+splitChart();
+strategy();
+holdTrap("ok");
+renderMarkers();
+selectProblem(1);
+cp4();
+}
+</script>
+</body>
+</html>

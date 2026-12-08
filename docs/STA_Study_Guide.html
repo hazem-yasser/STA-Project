@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STA Project Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, a study companion before a meeting
+   IDEA an architect's monograph of the project: one exact drawing, then plates you can open
+   PICTURE the clickable block diagram of the ZedBoard design with the six problem markers in yellow
+   COLOUR white ground, black ink, concrete #d8d8d4 planes, safety yellow #ffe600 for problems and failing slack
+   TYPE Hanken Grotesk 800 titles, Hanken Grotesk 400/500 text
+   LAYOUT laptop: title strip, diagram full width with the detail panel beside it; phone: title, diagram (scrolls sideways), panel below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);--mute:light-dark(#5a5a57,#a9a9a4);--con:light-dark(#d8d8d4,#33332f);--con2:light-dark(#efefec,#252523);--y:#ffe600;--yi:#111;--line:light-dark(#111,#ececea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px;text-wrap:balance}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:70ch}
+a{color:inherit}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--con2);padding:1px 4px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.con{background:var(--con)}
+.small{font-size:14px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;padding:10px max(5vw,16px);font-weight:500;font-size:15px}
+nav a{text-decoration:none;padding:4px 0}
+nav a:hover{text-decoration:underline}
+.lede{font-size:18px;max-width:62ch;margin-top:12px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.fact{border-top:2px solid var(--line);padding-top:6px}
+.fact b{display:block;font-size:24px;font-weight:800;white-space:nowrap}
+.fact span{font-size:14px;color:var(--mute)}
+.yel{background:var(--y);color:var(--yi);padding:0 4px}
+.dia{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:24px}
+.svgbox{overflow-x:auto;border:1px solid var(--line);background:var(--bg)}
+.svgbox svg{display:block;width:100%;min-width:640px;height:auto}
+.blk{cursor:pointer}
+.blk rect{fill:var(--con2);stroke:var(--line);stroke-width:1.5}
+.blk:hover rect,.blk:focus rect{fill:var(--con)}
+.blk.on rect{stroke-width:4}
+.blk:focus{outline:none}
+svg text{fill:var(--ink);font-family:"Hanken Grotesk",sans-serif}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+.panel{border:1px solid var(--line);padding:18px;background:var(--con2)}
+.panel dl{margin:0}
+.panel dt{font-weight:700;margin-top:10px;font-size:14px}
+.panel dd{margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button.chip{font:inherit;font-size:15px;min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.chip:focus-visible,.blk:focus-visible rect,summary:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.cpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
+.bars .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.2em;gap:8px;align-items:center;padding:5px 0;cursor:pointer;border-bottom:1px solid var(--con)}
+.bars .row.on{font-weight:700}
+.bars .row:focus-visible{outline:3px solid var(--y)}
+.track{position:relative;height:20px}
+.zero{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--line);left:88%}
+.bar{position:absolute;top:2px;height:16px}
+.bar.neg{background:var(--y);border:1px solid #111}
+.bar.pos{background:var(--ink)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--con);vertical-align:top}
+th{border-bottom:2px solid var(--line)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;margin-top:14px}
+.tree{border:1px solid var(--line);max-height:640px;overflow:auto;background:var(--bg)}
+.tree .grp{font-weight:800;padding:10px 12px 4px;border-top:1px solid var(--con)}
+.tree .grp:first-child{border-top:0}
+.tree .grp span{font-weight:400;font-size:14px;color:var(--mute);display:block}
+.tree button{display:block;width:100%;text-align:left;font:15px/1.3 ui-monospace,Menlo,monospace;background:none;border:0;color:var(--ink);padding:9px 12px 9px 24px;cursor:pointer;min-height:40px}
+.tree button:hover{background:var(--con2)}
+.tree button.on{background:var(--ink);color:var(--bg)}
+.tree button .tag{font:12px "Hanken Grotesk",sans-serif;margin-left:6px;padding:0 5px;background:var(--y);color:#111}
+input[type=search]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.fpanel{border:1px solid var(--line);padding:18px;background:var(--con2);align-self:start;position:sticky;top:64px}
+.fpanel h3{font:700 18px/1.3 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.card{border:1px solid var(--line);background:var(--bg);padding:14px;cursor:pointer;min-height:130px;text-align:left;font:inherit;color:var(--ink)}
+.card b{font-size:18px;display:block}
+.card .a{display:none;margin-top:6px}
+.card.open .a{display:block}
+.card.open{background:var(--con2)}
+.card .w{font-size:14px;color:var(--mute);display:block;margin-top:6px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0;border-top:2px solid var(--line);margin-top:14px}
+.step{padding:14px 14px 14px 0;border-bottom:1px solid var(--con)}
+.step .t{font-size:24px;font-weight:800;white-space:nowrap}
+details{border-bottom:1px solid var(--con);padding:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{margin-top:8px}
+.say{border-left:6px solid var(--y);padding:8px 14px;background:var(--con2);margin:10px 0;max-width:75ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ol.big{padding-left:1.2em}ol.big li{margin-bottom:8px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:900px){.head,.dia,.cpgrid,.files,.two{grid-template-columns:minmax(0,1fr)}.fpanel{position:static}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.bars .row{grid-template-columns:6.8em minmax(0,1fr) 4.6em;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .4s}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="#design">The design</a><a href="#story">The 4 checkpoints</a><a href="#files">Every file</a><a href="#words">Words to know</a><a href="#study">Your 2-hour plan</a><a href="#meet">Explaining it</a><a href="#quiz">Quiz</a></div></nav>
+
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ZedBoard signal filter: a design that fails timing on purpose, then gets fixed</h1>
+    <p class="lede">We built a small FPGA design with <b>six classic timing problems</b> hidden inside it. Vivado's static timing analysis (STA) finds each one, and over four checkpoints we fix them, first with constraints, then with RTL changes, until timing is <b>100% clean</b> on the real ZedBoard.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><b>xc7z020-1</b><span>ZedBoard chip, Vivado 2019.1</span></div>
+    <div class="fact"><b>200 MHz</b><span>clock goal: 5 ns per cycle</span></div>
+    <div class="fact"><b><span class="yel">−4.896</span> ns</b><span>worst slack at the start (CP1)</span></div>
+    <div class="fact"><b>+0.281 ns</b><span>worst slack at the end (CP3)</span></div>
+  </div>
+</div></header>
+
+<section class="band con" id="design"><div class="wrap">
+  <h2>What the board does, block by block</h2>
+  <p>A test signal (triangle wave plus noise) goes through a filter, its power is measured, and the LEDs show the level. <b>Click any block</b> to see what it does, which file holds it, and which problem it carries. Yellow circles are the six problems.</p>
+  <div class="dia">
+    <div class="svgbox"><svg id="blocks" viewBox="0 0 900 470" role="img" aria-label="Block diagram of the design"></svg></div>
+    <div class="panel" id="bpanel" aria-live="polite"></div>
+  </div>
+  <div class="chips" id="pchips" aria-label="Jump to a problem"></div>
+</div></section>
+
+<section class="band" id="story"><div class="wrap">
+  <h2>The story in four checkpoints</h2>
+  <p>Each checkpoint is one Vivado run (or a few) with a fixed RTL version and a fixed set of constraints. Bars to the left of the black line fail (yellow). <b>Click a row</b> to see what changed and what to say about it.</p>
+  <div class="cpgrid">
+    <div>
+      <div class="bars" id="bars"></div>
+      <p class="small" style="margin-top:8px">WNS = worst setup slack in ns. Black line = 0. Numbers from each run's <code>metrics.csv</code>.</p>
+    </div>
+    <div class="panel" id="cpanel" aria-live="polite"></div>
+  </div>
+  <h3 style="margin-top:34px">CP4 side experiment: would a faster chip have helped?</h3>
+  <p>Only the old one-cycle filter, alone, on the ZedBoard's <code>-1</code> chip and the fastest <code>-3</code> chip, at many clock periods. Results are WNS in ns; yellow fails.</p>
+  <div class="tbl"><table id="cp4t"></table></div>
+  <div class="say">“A faster chip helps between 7.5 and 10 ns. At 5 ns (200 MHz) even the fastest chip fails by 2.35 ns, so we had to pipeline.”</div>
+</div></section>
+
+<section class="band con" id="files"><div class="wrap">
+  <h2>Every folder and file, and why it exists</h2>
+  <p>Everything lives in <code>STA_Project/</code>. The real project is <code>Design_1/</code>, which becomes the GitHub repo. Click a file, or type to filter (try <code>fir</code>, <code>xdc</code> or <code>cp3</code>).</p>
+  <div class="files">
+    <div>
+      <input type="search" id="fq" placeholder="Filter files…" aria-label="Filter files">
+      <div class="tree" id="tree" style="margin-top:8px"></div>
+    </div>
+    <div class="fpanel" id="fpanel" aria-live="polite"></div>
+  </div>
+  <h3 style="margin-top:30px">Inside a run folder: which report answers which question</h3>
+  <div class="tbl"><table id="rpt"></table></div>
+</div></section>
+
+<section class="band" id="words"><div class="wrap">
+  <h2>Words you must be able to say in one sentence</h2>
+  <p>Try to say the meaning before you click. <span id="known"></span></p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band con" id="study"><div class="wrap">
+  <h2>Your next 2 hours, before the meeting</h2>
+  <p>Do it in this order. Each step names exactly what to open.</p>
+  <div class="plan" id="plan"></div>
+  <h3 style="margin-top:28px">Commands you may need (run from <code>Design_1/</code> on the Mac)</h3>
+  <div class="tbl"><table id="cmds"></table></div>
+</div></section>
+
+<section class="band" id="meet"><div class="wrap two">
+  <div>
+    <h2>How to explain it to your friends</h2>
+    <p>Tell it as a story with one villain per checkpoint. If they remember only one thing, it should be the last line.</p>
+    <ol class="big">
+      <li><b>The design.</b> Board clock 100 MHz, MMCM makes 200 MHz. Signal → filter → power meter → LEDs. Small enough to explain, real enough to fail.</li>
+      <li><b>CP1, it fails.</b> WNS −4.896 ns. The filter's <i>logic alone</i> (5.186 ns) is longer than the 5 ns period. Three Vivado strategies win back only 0.33 ns. And 8 LED pins have no clock at all, so they are not even checked.</li>
+      <li><b>CP2, constraints.</b> We tell Vivado the truth: the LED clock, the meter's 4-cycle path, the I/O timing, the async inputs. Now nothing is unchecked, the meter passes, TNS drops from −146 to −53. Then we swap the LED clock for a clock enable. Only the filter still fails.</li>
+      <li><b>The hold trap.</b> If you write a multicycle setup of 4 and forget hold 3, hold fails by 14.8 ns. A one-line mistake that breaks a correct design.</li>
+      <li><b>CP3, RTL fixes.</b> Pipeline the filter, put the multipliers in DSP blocks, add a reset bridge and switch synchronisers, put the LED registers in the I/O blocks. Result: WNS +0.281, WHS +0.049, WPWS +1.116. Bitstream runs on the board, and the ILA shows the noisy and smooth waves live.</li>
+      <li><b>CP4, the chip.</b> A faster speed grade would not have saved us at 200 MHz.</li>
+    </ol>
+    <div class="say">“Constraints make timing <i>honest</i>. Only RTL changes make it <i>pass</i>.”</div>
+  </div>
+  <div>
+    <h3>What to decide in the meeting</h3>
+    <ol class="big">
+      <li>Who takes which part: the plans are in <code>Design_1/docs/team/</code>, one per member, plus the shared rules in <code>00_TEAM_RULES.md</code>.</li>
+      <li>Each member picks <b>A</b> (use the finished reference and learn it) or <b>B</b> (rebuild their part, keeping the frozen names).</li>
+      <li>Who does the board session: program <code>cp3/final/top.bit</code>, capture the ILA, take the LED photo.</li>
+      <li>Who takes the Vivado GUI screenshots (list in <code>docs/screenshots/README.md</code>).</li>
+      <li>Who creates the GitHub repo and pushes <code>Design_1</code>, so CI runs.</li>
+    </ol>
+    <h3 style="margin-top:20px">What to show on screen</h3>
+    <ol class="big">
+      <li><code>Design_1/docs/STA_Dashboard.html</code>: the interactive numbers.</li>
+      <li><code>docs/Design_Explainer.html</code>: the illustrated design walk-through.</li>
+      <li>One real report: <code>cp1/default/reports/timing_summary.rpt</code> next to <code>cp3/final/reports/timing_summary.rpt</code>.</li>
+      <li><code>rtl/v1/fir8.v</code> next to <code>rtl/v2/fir8.v</code>: the fix in code.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band con" id="quiz"><div class="wrap">
+  <h2>Quiz yourself (the questions friends and the instructor will ask)</h2>
+  <div id="qz"></div>
+</div></section>
+
+<footer class="band"><div class="wrap small">All numbers come from Vivado 2019.1 reports in <code>Design_1/cp1</code> to <code>cp4</code>. Full write-up: <code>Design_1/docs/REPORT.md</code>.</div></footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- blocks ---------- */
+const B = [
+ {id:"clk", name:"Clock & reset", x:30, y:60, w:180, h:90, p:[4],
+  does:"Takes the board's 100 MHz crystal (pin Y9) and multiplies it to 200 MHz with an MMCM (a clock-making circuit inside the FPGA), then spreads it through a BUFG (global clock buffer). Also makes the reset from button BTND.",
+  files:"rtl/v1/clk_rst.v (reset = raw button) → rtl/v2/clk_rst.v (reset bridge)",
+  prob:"Problem 4: the raw button drives every register's async clear. Releasing reset is never timed (recovery/removal: 'no paths').",
+  fix:"CP3: reset bridge. Reset still turns ON instantly, but turns OFF through 2 flip-flops on the clock, so release is timed: recovery +0.484, removal +0.325 ns. It also holds reset until the MMCM has locked."},
+ {id:"sync", name:"Switch sync", x:30, y:250, w:180, h:90, p:[5],
+  does:"The 8 slide switches. SW1:0 pick the filter, SW4:2 pick the noise level. A human flips them at any time, with no relation to the 200 MHz clock.",
+  files:"rtl/v2/in_sync.v (added in v2; in v1 the switches go straight in)",
+  prob:"Problem 5: an input that changes near a clock edge can make a flip-flop metastable (stuck between 0 and 1 for a moment).",
+  fix:"CP3: two flip-flops in a row per switch, marked ASYNC_REG so Vivado places them close together. The first may wobble; the second sees a clean value."},
+ {id:"gen", name:"Signal generator", x:260, y:155, w:170, h:90, p:[],
+  does:"A 'fake sensor': a triangle wave plus random noise from a 16-bit LFSR. It makes a new signed 8-bit sample on EVERY clock cycle, which is what makes the filter a true one-cycle path.",
+  files:"rtl/common/sig_gen.v (same in every version)",
+  prob:"No problem here. It is the input source.",
+  fix:"Nothing to fix."},
+ {id:"fir", name:"FIR filter (8 taps)", x:470, y:155, w:190, h:90, p:[2],
+  does:"Keeps the last 8 samples, multiplies each by a coefficient and adds them up. SW1:0 = 00 bypass, 01 smooth (low-pass, removes noise), 10 sharp (high-pass, keeps only noise).",
+  files:"rtl/v1/fir8.v (all in one cycle) → rtl/v2/fir8.v (pipelined, DSP)",
+  prob:"Problem 2: 8 multiplies plus an adder tree in one 5 ns cycle. The path is 9.9 ns, and logic alone is 5.186 ns, so no placement can save it. This is the main villain.",
+  fix:"CP3: split it into stages (multiply, add pairs, add quads, final add), 3 extra cycles of delay but the same results. Attempt 1 still failed by 0.147 ns because the multiplies were built from LUTs; (* use_dsp = \"yes\" *) moved them into DSP48 blocks and it passed."},
+ {id:"meter", name:"Level meter", x:700, y:155, w:170, h:90, p:[3],
+  does:"Squares the filtered signal and keeps a running average (its power). It only updates once every 4 cycles (a clock-enable pulse called ce4).",
+  files:"rtl/common/level_meter.v",
+  prob:"Problem 3: Vivado assumes 1 cycle (5 ns), but the data really has 4 cycles (20 ns). So it reports a false failure of −3.5 ns.",
+  fix:"CP2: the multicycle section of xdc/cp2a.xdc (also in cp2b.xdc and cp3.xdc) says set_multicycle_path -setup 4 AND -hold 3. Forget the -hold 3 and hold fails by −14.803 ns: the 'hold trap'."},
+ {id:"led", name:"LED bar", x:700, y:310, w:170, h:90, p:[1,6],
+  does:"Turns the power level into a bar graph on LD7..LD0 (more power, more LEDs on). Uses bar_func.vh.",
+  files:"rtl/v1/led_bar.v (counter clock) → rtl/v1_1/led_bar.v and rtl/v2/led_bar.v (clock enable)",
+  prob:"Problem 1: v1 uses a counter bit (div_reg[1]) AS a clock. Vivado does not know it is a clock, so 8 pins are 'no_clock': never checked. Problem 6: the LED outputs have no timing either.",
+  fix:"CP2a: describe it with create_generated_clock (now checked). CP2b: the real fix: one clock everywhere, with a 'tick' enable instead. LEDs: false path (human eyes need no ns timing) + registers inside the I/O blocks (IOB TRUE)."},
+ {id:"ila", name:"ILA (debug)", x:470, y:330, w:190, h:70, p:[],
+  does:"A tiny logic analyser built into the FPGA. It records 'sample' (noisy input) and 'y' (filtered output), 4096 points, and Vivado's Hardware Manager draws them as waves.",
+  files:"scripts/ila.tcl (inserted after synthesis in CP3); signals marked (* mark_debug *) in rtl/v2/top.v",
+  prob:"Not a problem, but note: after CP3 the worst path of the whole chip is inside the ILA's debug hub, not our design.",
+  fix:"Nothing to fix; we explain it. Our own tightest path is +0.291 ns (meter → LEDs)."}
+];
+const P = {1:"Counter used as a clock",2:"Filter too long for 5 ns",3:"Meter's 4-cycle path",4:"Raw async reset",5:"Unsynchronised switches",6:"Unconstrained I/O"};
+const PB = {1:"led",2:"fir",3:"meter",4:"clk",5:"sync",6:"led"};
+const svg = $("blocks");
+const wires = [["M210 105 H240 V200 H260",""],["M210 295 H240 V230 H260",""],["M430 200 H470",""],["M660 200 H700",""],["M785 245 V310",""],["M870 355 H890",""],["M345 245 V365 H470",""],["M565 245 V330",""]];
+let s = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>`;
+s += `<g style="color:var(--line)">` + wires.map(w => `<path class="wire" d="${w[0]}" marker-end="url(#ar)"/>`).join("") + `</g>`;
+s += `<text x="30" y="40" font-size="15" font-weight="700">Board: 100 MHz crystal, BTND</text><text x="30" y="440" font-size="15" font-weight="700">Board: SW7..SW0</text><text x="700" y="440" font-size="15" font-weight="700">Board: LD7..LD0</text>`;
+s += `<text x="355" y="300" font-size="13" opacity=".75">sample (to ILA)</text><text x="30" y="190" font-size="13" opacity=".75">200 MHz clock and reset go to every block</text>`;
+s += B.map(b => {
+  const tx = b.x + b.w/2, ty = b.y + b.h/2 + 6;
+  const marks = b.p.map((n,i) => `<g><circle cx="${b.x + b.w - 14 - i*30}" cy="${b.y}" r="14" fill="#ffe600" stroke="#111" stroke-width="1.5"/><text x="${b.x + b.w - 14 - i*30}" y="${b.y + 5}" font-size="14" font-weight="800" text-anchor="middle" style="fill:#111">${n}</text></g>`).join("");
+  return `<g class="blk" tabindex="0" role="button" aria-label="${esc(b.name)}" data-id="${b.id}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4"/><text x="${tx}" y="${ty}" font-size="17" font-weight="700" text-anchor="middle">${esc(b.name)}</text>${marks}</g>`;
+}).join("");
+svg.innerHTML = s;
+function showBlock(id){
+  const b = B.find(x => x.id === id);
+  svg.querySelectorAll(".blk").forEach(g => g.classList.toggle("on", g.dataset.id === id));
+  $("bpanel").innerHTML = `<h3>${esc(b.name)}</h3><dl><dt>What it does</dt><dd>${esc(b.does)}</dd><dt>File</dt><dd><code>${esc(b.files)}</code></dd><dt>${b.p.length ? "The problem" : "Problem"}</dt><dd>${esc(b.prob)}</dd><dt>The fix</dt><dd>${esc(b.fix)}</dd></dl>`;
+  document.querySelectorAll("#pchips button").forEach(c => c.setAttribute("aria-pressed", PB[c.dataset.n] === id));
+}
+svg.addEventListener("click", e => { const g = e.target.closest(".blk"); if (g) showBlock(g.dataset.id); });
+svg.addEventListener("keydown", e => { const g = e.target.closest(".blk"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showBlock(g.dataset.id); } });
+$("pchips").innerHTML = Object.entries(P).map(([n,t]) => `<button class="chip" data-n="${n}" aria-pressed="false"><b>${n}</b> ${esc(t)}</button>`).join("");
+$("pchips").addEventListener("click", e => { const c = e.target.closest("button"); if (c) showBlock(PB[c.dataset.n]); });
+showBlock("fir");
+
+/* ---------- checkpoints ---------- */
+const C = [
+ {l:"CP1 Default", w:-4.896, rtl:"v1", xdc:"board.xdc only (cp1.xdc is empty on purpose)", n:"TNS −146.524, 45 failing endpoints (13 filter + 32 meter), WHS +0.164. check_timing: 8 no_clock pins, 16 unconstrained endpoints.", why:"The starting point: problems 1 to 6 all present. The filter path is 9.912 ns (logic 5.186 / net 4.726, 14 levels).", say:"The filter's logic alone is longer than the clock period. No tool setting can fix that.", f:"cp1/default/"},
+ {l:"CP1 Explore", w:-4.737, rtl:"v1", xdc:"same as CP1 Default", n:"TNS −145.105. Same 45 endpoints.", why:"Same design, a harder-working Vivado strategy.", say:"Strategy only changes placement and routing.", f:"cp1/explore/"},
+ {l:"CP1 PostRoutePhysOpt", w:-4.568, rtl:"v1", xdc:"same as CP1 Default", n:"TNS −143.109, WHS +0.008. Best strategy gains only 0.328 ns of a ~4.9 ns gap.", why:"The strongest strategy (ExplorePostRoutePhysOpt).", say:"Best strategy: 0.33 ns better. We need 4.9.", f:"cp1/explorepostroutephysopt/"},
+ {l:"CP2a constraints", w:-4.924, rtl:"v1", xdc:"board.xdc + cp2a.xdc", n:"TNS −53.342, only 13 failing endpoints (the filter). no_clock 0, unconstrained 0. Hold trap test: −14.803 ns.", why:"Constraints only, no RTL change: LED clock described, meter multicycle, I/O delays on a virtual clock, async clock groups, LED false path.", say:"WNS barely moved, but TNS fell by two thirds and nothing is unchecked any more. Now the report is honest.", f:"cp2/cp2a/"},
+ {l:"CP2b clock enable", w:-5.024, rtl:"v1.1", xdc:"board.xdc + cp2b.xdc", n:"TNS −53.615, 13 endpoints, WHS +0.170. The extra clock domain is gone.", why:"First RTL change: the LED bar uses a tick enable instead of a counter clock. One clock in the whole design.", say:"Only one problem is left, and it is in the filter.", f:"cp2/cp2b/"},
+ {l:"CP3 attempt 1", w:-0.147, rtl:"v2", xdc:"board.xdc + cp3.xdc", n:"TNS −0.501, 5 endpoints, WHS +0.046, WPWS +1.116.", why:"Pipelined filter, reset bridge, synchronisers, IOB LEDs. But Vivado built the 8×8 multiplies from LUTs (warning SYNTH-9).", say:"Pipelining took us from −4.9 to −0.15. The last bit is how the multiplies are built.", f:"cp3/attempt1_lut_mult/"},
+ {l:"CP3 final", w:0.281, rtl:"v2 + use_dsp", xdc:"board.xdc + cp3.xdc + ILA", n:"TNS 0, WHS +0.049, THS 0, WPWS +1.116. Recovery +0.484, removal +0.325. 1229 LUTs, 2010 FFs, 12 DSPs. Bitstream written.", why:"(* use_dsp = \"yes\" *) puts the multiplies in DSP48 blocks. Every check passes.", say:"Every timing check is green on the real ZedBoard chip, and it runs on the board.", f:"cp3/final/"}
+];
+const MAX = 5.3;
+function bars(sel){
+  $("bars").innerHTML = C.map((c,i) => {
+    const pct = Math.abs(c.w)/MAX*88, neg = c.w < 0;
+    const st = neg ? `left:${88-pct}%;width:${pct}%` : `left:88%;width:${Math.max(pct,1.2)}%`;
+    return `<div class="row${i===sel?" on":""}" tabindex="0" role="button" data-i="${i}"><span>${esc(c.l)}</span><div class="track"><div class="zero"></div><div class="bar ${neg?"neg":"pos"}" style="${st}"></div></div><span class="num">${c.w>0?"+":""}${c.w.toFixed(3)}</span></div>`;
+  }).join("");
+  const c = C[sel];
+  $("cpanel").innerHTML = `<h3>${esc(c.l)}: WNS ${c.w>0?"+":""}${c.w.toFixed(3)} ns</h3><dl><dt>RTL version</dt><dd>${esc(c.rtl)}</dd><dt>Constraints</dt><dd><code>${esc(c.xdc)}</code></dd><dt>What changed</dt><dd>${esc(c.why)}</dd><dt>Numbers</dt><dd>${esc(c.n)}</dd><dt>Results folder</dt><dd><code>Design_1/${esc(c.f)}</code></dd></dl><div class="say">${esc(c.say)}</div>`;
+}
+$("bars").addEventListener("click", e => { const r = e.target.closest(".row"); if (r) bars(+r.dataset.i); });
+$("bars").addEventListener("keydown", e => { const r = e.target.closest(".row"); if (r && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); bars(+r.dataset.i); } });
+bars(6);
+
+const K = [[5.0,-4.985,-2.353,"both fail"],[7.0,null,-0.256,"-3 fails"],[7.5,null,0.058,"-3 limit (passes)"],[8.5,-1.449,0.679,"only -3 passes"],[9.0,-1.271,null,"-1 fails"],[9.5,-0.524,null,"-1 fails"],[10.0,-0.167,null,"-1 fails even at 100 MHz"],[10.5,0.019,null,"-1 limit (passes)"]];
+const cell = v => v === null ? `<td class="r small">not run</td>` : `<td class="r">${v<0?`<span class="yel">${v.toFixed(3)}</span>`:"+"+v.toFixed(3)}</td>`;
+$("cp4t").innerHTML = `<tr><th class="r">Period (ns)</th><th class="r">MHz</th><th class="r">-1 chip</th><th class="r">-3 chip</th><th>Meaning</th></tr>` + K.map(k => `<tr><td class="r">${k[0].toFixed(1)}</td><td class="r">${Math.round(1000/k[0])}</td>${cell(k[1])}${cell(k[2])}<td>${esc(k[3])}</td></tr>`).join("");
+
+/* ---------- files ---------- */
+const F = [
+ ["STA_Project/", "The top folder. Only the study material lives here; the real project is Design_1.", [
+  ["STA_Study_Guide.html","This page.","Open first when studying."],
+  ["docs/Design_Explainer.html","The big illustrated explainer of the design, with diagrams of each problem and fix.","Show it to friends who have never seen the design."],
+  ["STA_Project_Plan.md","The first project plan (an earlier, more complex candidate). Design_1 replaced it.","History only; you don't need it for the meeting."],
+  ["ILA in FPG1.pdf","Your friend's AES + ILA project: the 'this much complexity' reference.","Only to compare scope."],
+  ["Design_1/","The real project. This whole folder becomes the GitHub repo.","Everything below is inside it."]]],
+ ["Design_1/ (front door)", "Files at the top of the repo.", [
+  ["README.md","Front page of the repo: results table, folder map, how to re-run, CI, board demo steps.","Read it once; GitHub shows it first."],
+  [".gitignore","Keeps big generated files (.dcp, .bit, build/, Vivado junk) out of git.","Never needs editing."],
+  [".github/workflows/ci.yml","GitHub Actions: on every push, installs iverilog + yosys and runs ci/run_ci.sh.","Turns red if someone breaks the RTL."],
+  ["ci/run_ci.sh","The CI checks: 2 filter tests against a golden model, 3 top-level smoke tests, 3 Yosys synthesis checks. Ends with ALL CI CHECKS PASSED.","Run it after any RTL edit: bash ci/run_ci.sh"]]],
+ ["Design_1/rtl/common", "Verilog used by every version.", [
+  ["rtl/common/sig_gen.v","Triangle wave + LFSR noise, one new 8-bit sample every cycle. SW4:2 sets the noise level.","Shows why the filter is a true 1-cycle path."],
+  ["rtl/common/level_meter.v","Power meter: squares y, leaky average, updates every 4th cycle (ce4). Home of problem 3.","Read with the multicycle section of xdc/cp2a.xdc."],
+  ["rtl/common/bar_func.vh","Small function: power level → LED thermometer bar.","Included by led_bar.v."]]],
+ ["Design_1/rtl/v1", "The broken version (CP1, CP2a). Problems built in on purpose.", [
+  ["rtl/v1/top.v","Connects everything. Switches go straight in (problem 5).","Start here to see the whole design."],
+  ["rtl/v1/clk_rst.v","MMCM 100→200 MHz + BUFG. Reset = raw button (problem 4).","Compare with v2."],
+  ["rtl/v1/fir8.v","The filter, all in one cycle: 8 multiplies + adder tree (problem 2).","The main villain."],
+  ["rtl/v1/led_bar.v","Uses counter bit div_reg[1] as a clock (problem 1).","See why check_timing says no_clock."]]],
+ ["Design_1/rtl/v1_1", "One file changed for CP2b.", [
+  ["rtl/v1_1/led_bar.v","Same LED bar, but with a 'tick' clock enable instead of a counter clock.","diff it with rtl/v1/led_bar.v."]]],
+ ["Design_1/rtl/v2", "The fixed version (CP3). This is what runs on the board.", [
+  ["rtl/v2/top.v","Adds in_sync on the switches and marks sample/y for the ILA (mark_debug).","Compare with v1/top.v."],
+  ["rtl/v2/clk_rst.v","Reset bridge: async assert, sync release through 2 FFs, waits for MMCM lock.","Problem 4 fix."],
+  ["rtl/v2/fir8.v","Pipelined filter, (* use_dsp = \"yes\" *). Same answers, 3 cycles later.","Problem 2 fix."],
+  ["rtl/v2/in_sync.v","2-flip-flop synchroniser with ASYNC_REG, 8 bits wide.","Problem 5 fix."],
+  ["rtl/v2/led_bar.v","Copy of the v1.1 clock-enable LED bar.","Problem 1 fix."]]],
+ ["Design_1/xdc", "Constraints: one board file for every run, plus ONE file per checkpoint.", [
+  ["xdc/board.xdc","The board itself: which pin each port uses (Y9 clock, R16 BTND, switches, LEDs), their voltage, and the 100 MHz crystal clock. Read BEFORE synthesis in every run.","The only file shared by all checkpoints."],
+  ["xdc/cp1.xdc","Empty on purpose: CP1 gets nothing beyond the board file. That is why 8 pins show up as no_clock.","Baseline."],
+  ["xdc/cp2a.xdc","Everything CP2a adds, in sections: clk_200 name, virtual clock + input delays, async clock groups, LED false path, the counter-made LED clock (÷4), the multicycle path (-setup 4 -hold 3).","Problems 1, 3, 5, 6 (constraint side). The order inside is the 'constraint order' finding."],
+  ["xdc/cp2b.xdc","Same as cp2a.xdc without the LED-clock section (the RTL no longer has that clock).","Diff it with cp2a.xdc."],
+  ["xdc/cp3.xdc","cp2b.xdc plus IOB TRUE on the LED registers and false paths into the reset bridge only.","Problems 4 and 6."]]],
+ ["Design_1/scripts", "Automation: every Vivado run is a script, so results are repeatable.", [
+  ["scripts/cfg.tcl","The menu: says which RTL + XDC each run (cp1, cp2a, cp2b, cp3, cp4) uses, then calls flow.tcl.","Read this to know what each checkpoint is."],
+  ["scripts/flow.tcl","The engine: synth → opt → place → route (+ ILA, bitstream) for the chosen strategy.","Same flow for every run."],
+  ["scripts/reports.tcl","Writes all the .rpt files and the one-line metrics.csv after each run.","Why every run folder looks the same."],
+  ["scripts/ila.tcl","Inserts the ILA (4096 samples) on sample and y in CP3.",""],
+  ["scripts/hold_trap.tcl","CP2a extra: removes the -hold 3 on purpose to measure the −14.803 ns trap.","Result in cp2/cp2a/hold_trap.txt."],
+  ["scripts/cp3_design_paths.tcl","Extra CP3 reports that leave out the ILA (filter path, our design's worst paths).","Gives the +0.631 filter and +0.291 design numbers."],
+  ["scripts/cp4_sweep.sh","Runs the CP4 speed-grade sweep, two jobs at a time.",""],
+  ["scripts/vm.sh","Mac → VM helper over SSH: push, run, status, pull, pullbit.","How you run Vivado without opening the VM."]]],
+ ["Design_1/sim", "Simulation: proves the maths, not the timing.", [
+  ["sim/ci/tb_fir_golden.v","Filter test: compares fir8 output with a golden model in all 3 modes (latency 2 for v1, 5 for v2).","The proof that pipelining didn't change answers."],
+  ["sim/ci/tb_top_smoke.v","Whole-design test: after reset, the LED bar must be running and valid.",""],
+  ["sim/models/xilinx_prims_sim.v","Fake MMCM and BUFG so iverilog/yosys can read Xilinx-only parts.","Only for CI."],
+  ["sim/tb_fir.v, run_sim.sh","Vivado xsim test on the VM: v1 vs v2 filter.",""],
+  ["sim/sim_result.txt","Its result: 2941 cycles, 0 mismatches, PASS.",""]]],
+ ["Design_1/cp1 … cp4", "Results. One folder per run, each with metrics.csv + reports/.", [
+  ["cp1/default, explore, explorepostroutephysopt","CP1 with three strategies.","Baseline failure."],
+  ["cp2/cp2a","Constraints only. Also hold_trap.txt.",""],
+  ["cp2/cp2b","Clock-enable LED bar.",""],
+  ["cp3/attempt1_lut_mult","Pipelined but LUT multipliers: −0.147 ns. Kept on purpose.","Good story: 'the last 0.15 ns'."],
+  ["cp3/final","The winner: all green. Also top.bit (program the board) and top.ltx (ILA probe names), design_paths.csv.","Open reports/timing_summary.rpt here."],
+  ["cp4/g1_p…, g3_p…","Speed-grade sweep: g = grade (-1 or -3), p = clock period in ns.","e.g. cp4/g3_p7.5 = -3 chip at 7.5 ns."]]],
+ ["Design_1/logs and docs", "Run logs and the written material.", [
+  ["logs/","Vivado's full log of every run (run_cp3.log …) and .done markers.","Look here only if a run failed."],
+  ["docs/REPORT.md","The full technical report: every problem, before/after numbers, report excerpts, Q&A.","Main reading for the presentation."],
+  ["docs/VIVADO_GUI_GUIDE.md","Step-by-step: redo CP1 to CP4 yourself in the Vivado GUI (projects, which files, which settings, which report to open, expected numbers), plus the ILA and board demo.","Use it to take the screenshots and to really understand the flow."],
+  ["docs/STA_Dashboard.html","Interactive numbers: checkpoint stepper, slack charts, hold trap toggle, CP4 plot.","Show this in the meeting."],
+  ["docs/team/00_TEAM_RULES.md","Who owns what, frozen names, git rules.","Read before splitting work."],
+  ["docs/team/01 … 04_member*.md","One plan per member: steps, numbers to reproduce, questions to answer.",""],
+  ["docs/screenshots/README.md","The 15 screenshots still to take, with exact click paths.","Your to-do list for Vivado GUI and the board."]]]
+];
+let cur = "rtl/v1/fir8.v";
+function tree(){
+  const q = $("fq").value.trim().toLowerCase();
+  $("tree").innerHTML = F.map(([g, gd, items]) => {
+    const it = items.filter(i => !q || (i[0]+" "+i[1]).toLowerCase().includes(q));
+    if (!it.length) return "";
+    return `<div class="grp">${esc(g)}<span>${esc(gd)}</span></div>` + it.map(i => `<button data-f="${esc(i[0])}" class="${i[0]===cur?"on":""}">${esc(i[0])}${/fir8|led_bar|clk_rst|in_sync|level_meter|mcp\.xdc/.test(i[0])?'<span class="tag">problem</span>':""}</button>`).join("");
+  }).join("") || `<p style="padding:12px">No file matches “${esc(q)}”.</p>`;
+}
+function file(name){
+  cur = name;
+  for (const [g, gd, items] of F) { const i = items.find(x => x[0] === name); if (i) {
+    $("fpanel").innerHTML = `<h3>${esc(i[0])}</h3><p class="small">${esc(g)}</p><dl><dt>What it is</dt><dd>${esc(i[1])}</dd>${i[2]?`<dt>Why you care</dt><dd>${esc(i[2])}</dd>`:""}</dl>`;
+  } }
+  tree();
+}
+$("fq").addEventListener("input", tree);
+$("tree").addEventListener("click", e => { const b = e.target.closest("button"); if (b) file(b.dataset.f); });
+file(cur);
+
+const R = [["timing_summary.rpt","Did it pass? WNS, TNS, WHS, THS, WPWS at the top"],["check_timing.rpt","Is anything unchecked? no_clock pins, missing input/output delays"],["clock_interaction.rpt","Which clock pairs are timed, which are async"],["cdc.rpt","Clock-domain crossings and whether they are safe"],["exceptions.rpt","Which false paths and multicycle paths were applied"],["methodology.rpt","Vivado's design warnings (e.g. SYNTH-9: multiplies in LUTs)"],["timing_setup_top10.rpt / timing_hold_top10.rpt","The 10 worst paths, with logic vs net delay"],["timing_recovery_removal.rpt","Reset release timing (problem 4)"],["pulse_width.rpt","Clock high/low time limits (WPWS)"],["path_fir / path_meter / path_led / path_rstsync","Worst path into one block, setup and hold"],["utilization.rpt","How many LUTs, flip-flops, DSPs, BRAMs"],["metrics.csv","All of the above in one line: the numbers used everywhere"]];
+$("rpt").innerHTML = `<tr><th>File in reports/</th><th>Question it answers</th></tr>` + R.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td></tr>`).join("");
+
+/* ---------- words ---------- */
+const W = [
+ ["Slack","Time to spare. Required time minus arrival time. Positive = pass, negative = fail.","Every number on this page is a slack."],
+ ["Setup check","Data must arrive before the next clock edge (plus a little setup time).","Fails at CP1: the filter is too slow."],
+ ["Hold check","Data must not change too soon after the clock edge, or the flip-flop grabs the new value.","The hold trap at CP2a."],
+ ["WNS / TNS","Worst Negative Slack (the single worst setup path) / Total Negative Slack (sum of all failing paths).","TNS shows how MANY paths fail."],
+ ["WHS / THS","The same two numbers for hold.","CP3: WHS +0.049, THS 0."],
+ ["WPWS","Worst Pulse Width Slack: is the clock fast enough for parts like the MMCM, DSP and BRAM to keep up?","+1.116 ns at CP3."],
+ ["Logic vs net delay","Logic = time inside LUTs, carry chains, DSPs. Net = time on the wires between them.","CP1 filter: 5.186 logic + 4.726 net."],
+ ["Logic levels","How many cells in a row the path passes through.","CP1: 14 levels. Fewer levels = shorter path."],
+ ["MMCM","A clock generator inside the FPGA: here 100 MHz in, 200 MHz out.","rtl/*/clk_rst.v"],
+ ["Generated clock","A clock made from another clock. Vivado must be told about it, or its registers go unchecked.","Problem 1, end of cp2a.xdc"],
+ ["Clock enable","Keep one clock, and only let a register load when a pulse says so. The clean way to run something slower.","led_bar v1.1, level_meter ce4"],
+ ["Multicycle path","Telling Vivado: this data has N cycles, not 1. Needs -setup N and -hold N−1.","Problem 3, multicycle section of cp2a/cp2b/cp3.xdc"],
+ ["Hold trap","Writing -setup 4 without -hold 3 moves the hold check too, and hold fails badly (−14.803 ns).","cp2/cp2a/hold_trap.txt"],
+ ["False path","A path Vivado should not time at all, because no ns requirement exists (e.g. LEDs read by eyes).","cp2a/cp2b/cp3.xdc"],
+ ["Virtual clock + input delay","A pretend outside clock used to say when inputs arrive, so input paths can be checked.","v_clk in cp2a.xdc"],
+ ["Async clock groups","Telling Vivado two clocks are unrelated, so it stops timing paths between them (they need synchronisers instead).","set_clock_groups"],
+ ["CDC / metastability","Clock Domain Crossing: a signal from an unrelated clock (or a switch) can catch a flip-flop mid-change, leaving it undecided.","Problem 5"],
+ ["2-FF synchroniser","Two flip-flops in a row (ASYNC_REG). The second one almost always sees a settled value.","rtl/v2/in_sync.v"],
+ ["Recovery / removal","Setup and hold, but for the moment reset is released.","Problem 4, reset bridge"],
+ ["Reset bridge","Reset turns on immediately (async) but turns off on a clock edge through 2 FFs (sync), so release is timed.","rtl/v2/clk_rst.v"],
+ ["Pipelining","Cutting a long path into stages with registers. Costs latency (cycles), keeps throughput (one result per cycle).","rtl/v2/fir8.v, +3 cycles"],
+ ["DSP48","A hard multiply-add block in the FPGA. Much faster than building a multiplier from LUTs.","use_dsp fixed the last 0.147 ns"],
+ ["IOB","Putting a register inside the pin's I/O block so its pin timing is short and repeatable.","LED registers, cp3.xdc"],
+ ["Speed grade","Same chip, sorted by speed: -1 slowest (ZedBoard), -3 fastest.","CP4"],
+ ["Out-of-context (OOC)","Implementing one module alone, without pins or the rest of the design.","CP4 runs only fir8 v1"],
+ ["Strategy","A preset of Vivado settings for optimise/place/route. Changes placement, not logic.","CP1: 3 strategies, ~0.33 ns gain"],
+ ["no_clock","check_timing's list of registers with no clock Vivado knows about: they are never checked.","CP1: 8 LED pins"],
+ ["ILA","Integrated Logic Analyzer: an on-chip scope for internal signals.","scripts/ila.tcl, top.ltx"]
+];
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem("sta-known") || "[]")); } catch (e) {}
+function cards(){
+  $("cards").innerHTML = W.map((w,i) => `<button class="card${known.has(i)?" open":""}" data-i="${i}" aria-expanded="${known.has(i)}"><b>${esc(w[0])}</b><span class="a">${esc(w[1])}<span class="w">In this project: ${esc(w[2])}</span></span></button>`).join("");
+  $("known").textContent = `Opened ${known.size} of ${W.length}.`;
+}
+$("cards").addEventListener("click", e => { const c = e.target.closest(".card"); if (!c) return; const i = +c.dataset.i; known.has(i) ? known.delete(i) : known.add(i); try { localStorage.setItem("sta-known", JSON.stringify([...known])); } catch (e2) {} cards(); });
+cards();
+
+/* ---------- study plan + commands ---------- */
+const S = [
+ ["0:00","Big picture","Read this page's top two sections: click all 7 blocks and all 7 checkpoint rows."],
+ ["0:20","The code","Open rtl/v1/top.v, fir8.v, led_bar.v, clk_rst.v (all under 55 lines), then the v2 versions. Find each problem in the code."],
+ ["0:45","The constraints","Open xdc/board.xdc, then cp2a.xdc, cp2b.xdc, cp3.xdc (diff them). For each section, say which problem it answers."],
+ ["1:05","Real reports","Open cp1/default/reports/timing_summary.rpt and cp3/final/reports/timing_summary.rpt. Find WNS, TNS, WHS, WPWS in both. Later, redo them in the GUI with docs/VIVADO_GUI_GUIDE.md."],
+ ["1:20","Dashboard + report","Click through docs/STA_Dashboard.html (try the hold-trap toggle). Skim docs/REPORT.md's Q&A."],
+ ["1:35","Words + quiz","Open every card below, then answer the quiz out loud before revealing."],
+ ["1:50","Rehearse","Tell the 6-step story in 'Explaining it' in under 10 minutes."]
+];
+$("plan").innerHTML = S.map(s => `<div class="step"><div class="t">${s[0]}</div><b>${esc(s[1])}</b><p class="small" style="color:inherit">${esc(s[2])}</p></div>`).join("");
+const M = [["bash ci/run_ci.sh","Run all CI checks on the Mac (needs iverilog + yosys)"],["./scripts/vm.sh push","Copy sources to the VM"],["./scripts/vm.sh run cp3","Start one checkpoint on the VM (also cp1 Default, cp2a, cp2b, cp4 3 7.5 …)"],["./scripts/vm.sh status","See which runs finished and their numbers"],["./scripts/vm.sh pull","Copy reports back to the Mac"],["vivado -mode batch -source scripts/cfg.tcl -tclargs cp3","Same run on any machine with Vivado 2019.1"]];
+$("cmds").innerHTML = `<tr><th>Command</th><th>What it does</th></tr>` + M.map(m => `<tr><td><code>${esc(m[0])}</code></td><td>${esc(m[1])}</td></tr>`).join("");
+
+/* ---------- quiz ---------- */
+const Q = [
+ ["Why does the board's 100 MHz go through an MMCM?","To make the 200 MHz we want, with a clean, low-jitter clock on the global clock network (BUFG)."],
+ ["Why can't Vivado strategies fix CP1?","Strategies change placement and routing (net delay). The filter's logic delay alone is 5.186 ns, more than the 5 ns period."],
+ ["What is worse than a red timing path?","A path that is never timed at all (no_clock / unconstrained). It may fail on the board and no report warns you."],
+ ["CP2a's WNS got slightly worse than CP1. Did constraints make things worse?","No. WNS is one path and moves a little with placement. TNS fell from −146.5 to −53.3 and failing endpoints from 45 to 13: the meter now passes and nothing is unchecked."],
+ ["Why -setup 4 AND -hold 3?","-setup 4 moves the capture edge 4 cycles later, and the hold check moves with it to cycle 3. -hold 3 brings hold back to the launch edge. Without it: −14.803 ns."],
+ ["What does pipelining cost and keep?","Costs 3 cycles of latency (5 instead of 2). Keeps throughput: still one new result per clock. CI's golden-model test proves the values are identical."],
+ ["Why did CP3 attempt 1 fail, and what fixed it?","The 8×8 multiplies were built from LUTs + carry chains (5.1 ns, 8 levels). (* use_dsp = \"yes\" *) moved them into DSP48 blocks: WNS +0.281."],
+ ["Why is reset assert async but release sync?","Turning reset on can happen anytime safely. Turning it off near a clock edge can leave some flip-flops reset and some not. Releasing on a clock edge makes it timed (recovery/removal)."],
+ ["Why is a 2-FF synchroniser fine for switches but wrong for a counter?","Each switch is independent and slow. A multi-bit counter could have bits arrive on different cycles and give a wrong value; that needs Gray code or a handshake/FIFO."],
+ ["Why is the ILA the worst path in CP3, and does it matter?","Its debug hub has its own long paths at 200 MHz. It still passes (+0.281). Our design's own worst path is +0.291 ns."],
+ ["Would a faster FPGA have saved us?","Not at 200 MHz: even -3 fails by 2.353 ns. It would help for targets between 7.5 and 10 ns, where -3 passes and -1 fails."],
+ ["What does CI check, and what can't it?","It checks the RTL compiles, the filter maths is right, the design comes out of reset, and Yosys can synthesise it. It cannot check timing: that needs Vivado and the real chip."]
+];
+$("qz").innerHTML = Q.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("");
+}
+</script>
+</body>
+</html>

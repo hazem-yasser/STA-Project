@@ -1,0 +1,21 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Tue Dec  8 00:02:04 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_exceptions -file cp2/cp2b/reports/exceptions.rpt
+| Design       : top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+------------------------------------------------------------------------------------
+
+Exceptions Report
+
+Position  From                                                           Through         To                                      Setup           Hold            Status           
+--------  -------------------------------------------------------------  --------------  --------------------------------------  --------------  --------------  -----------------
+7         *                                                              *               [get_ports {led[*]}]                    false           false           
+8         [get_cells {{u_meter/x_reg_reg[*]} {u_meter/acc_reg_reg[*]}}]  *               [get_pins {u_meter/acc_reg_reg[*]/D}]   cycles=4        -               
+9         [get_cells {{u_meter/x_reg_reg[*]} {u_meter/acc_reg_reg[*]}}]  *               [get_pins {u_meter/acc_reg_reg[*]/D}]   -               cycles=3        
+6         [get_clocks { v_clk }]                                                         [get_clocks { clk_100 clk_200 clkfb }]  clock_group     clock_group     
+6         [get_clocks { clk_100 clk_200 clkfb }]                                         [get_clocks { v_clk }]                  clock_group     clock_group     Non-existent path
+

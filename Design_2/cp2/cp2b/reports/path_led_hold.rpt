@@ -1,0 +1,178 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 00:28:32 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_timing -to [get_cells -quiet led_reg*] -delay_type min -max_paths 3 -nworst 1 -input_pins -file cp2/cp2b/reports/path_led_hold.rpt
+| Design       : top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.249ns  (arrival time - required time)
+  Source:                 io_led_reg[0]/C
+                            (rising edge-triggered cell FDCE clocked by clk_100  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            led_reg[0]/D
+                            (rising edge-triggered cell FDCE clocked by clk_100  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk_100
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_100 rise@0.000ns - clk_100 rise@0.000ns)
+  Data Path Delay:        0.384ns  (logic 0.186ns (48.391%)  route 0.198ns (51.609%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.015ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.100ns
+    Source Clock Delay      (SCD):    1.583ns
+    Clock Pessimism Removal (CPR):    0.502ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_100 rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.663     0.921    clk_100_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_100_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.947 r  clk_100_IBUF_BUFG_inst/O
+                         net (fo=159, routed)         0.636     1.583    clk_100_IBUF_BUFG
+    SLICE_X111Y36        FDCE                                         r  io_led_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X111Y36        FDCE (Prop_fdce_C_Q)         0.141     1.724 r  io_led_reg[0]/Q
+                         net (fo=2, routed)           0.198     1.922    u_cpu/u_alu/led_reg[0][0]
+    SLICE_X112Y36                                                     r  u_cpu/u_alu/led[0]_i_1/I2
+    SLICE_X112Y36        LUT6 (Prop_lut6_I2_O)        0.045     1.967 r  u_cpu/u_alu/led[0]_i_1/O
+                         net (fo=1, routed)           0.000     1.967    view[0]
+    SLICE_X112Y36        FDCE                                         r  led_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_100 rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.446     0.446 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.719     1.165    clk_100_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_100_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.194 r  clk_100_IBUF_BUFG_inst/O
+                         net (fo=159, routed)         0.906     2.100    clk_100_IBUF_BUFG
+    SLICE_X112Y36        FDCE                                         r  led_reg[0]/C
+                         clock pessimism             -0.502     1.598    
+    SLICE_X112Y36        FDCE (Hold_fdce_C_D)         0.120     1.718    led_reg[0]
+  -------------------------------------------------------------------
+                         required time                         -1.718    
+                         arrival time                           1.967    
+  -------------------------------------------------------------------
+                         slack                                  0.249    
+
+Slack (MET) :             0.292ns  (arrival time - required time)
+  Source:                 io_led_reg[7]/C
+                            (rising edge-triggered cell FDCE clocked by clk_100  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            led_reg[7]/D
+                            (rising edge-triggered cell FDCE clocked by clk_100  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk_100
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_100 rise@0.000ns - clk_100 rise@0.000ns)
+  Data Path Delay:        0.422ns  (logic 0.209ns (49.566%)  route 0.213ns (50.434%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.038ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.100ns
+    Source Clock Delay      (SCD):    1.582ns
+    Clock Pessimism Removal (CPR):    0.480ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_100 rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.663     0.921    clk_100_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_100_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.947 r  clk_100_IBUF_BUFG_inst/O
+                         net (fo=159, routed)         0.635     1.582    clk_100_IBUF_BUFG
+    SLICE_X108Y36        FDCE                                         r  io_led_reg[7]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X108Y36        FDCE (Prop_fdce_C_Q)         0.164     1.746 r  io_led_reg[7]/Q
+                         net (fo=2, routed)           0.213     1.958    u_cpu/u_rf/led_reg[7][7]
+    SLICE_X110Y36                                                     r  u_cpu/u_rf/led[7]_i_1/I2
+    SLICE_X110Y36        LUT6 (Prop_lut6_I2_O)        0.045     2.003 r  u_cpu/u_rf/led[7]_i_1/O
+                         net (fo=1, routed)           0.000     2.003    view[7]
+    SLICE_X110Y36        FDCE                                         r  led_reg[7]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_100 rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.446     0.446 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.719     1.165    clk_100_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_100_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.194 r  clk_100_IBUF_BUFG_inst/O
+                         net (fo=159, routed)         0.906     2.100    clk_100_IBUF_BUFG
+    SLICE_X110Y36        FDCE                                         r  led_reg[7]/C
+                         clock pessimism             -0.480     1.620    
+    SLICE_X110Y36        FDCE (Hold_fdce_C_D)         0.092     1.712    led_reg[7]
+  -------------------------------------------------------------------
+                         required time                         -1.712    
+                         arrival time                           2.003    
+  -------------------------------------------------------------------
+                         slack                                  0.292    
+
+Slack (MET) :             0.304ns  (arrival time - required time)
+  Source:                 io_led_reg[6]/C
+                            (rising edge-triggered cell FDCE clocked by clk_100  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            led_reg[6]/D
+                            (rising edge-triggered cell FDCE clocked by clk_100  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk_100
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_100 rise@0.000ns - clk_100 rise@0.000ns)
+  Data Path Delay:        0.441ns  (logic 0.209ns (47.442%)  route 0.232ns (52.558%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.016ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.100ns
+    Source Clock Delay      (SCD):    1.582ns
+    Clock Pessimism Removal (CPR):    0.502ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_100 rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.663     0.921    clk_100_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_100_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.947 r  clk_100_IBUF_BUFG_inst/O
+                         net (fo=159, routed)         0.635     1.582    clk_100_IBUF_BUFG
+    SLICE_X108Y36        FDCE                                         r  io_led_reg[6]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X108Y36        FDCE (Prop_fdce_C_Q)         0.164     1.746 r  io_led_reg[6]/Q
+                         net (fo=2, routed)           0.232     1.977    u_cpu/u_rf/led_reg[7][6]
+    SLICE_X108Y37                                                     r  u_cpu/u_rf/led[6]_i_1/I1
+    SLICE_X108Y37        LUT6 (Prop_lut6_I1_O)        0.045     2.022 r  u_cpu/u_rf/led[6]_i_1/O
+                         net (fo=1, routed)           0.000     2.022    view[6]
+    SLICE_X108Y37        FDCE                                         r  led_reg[6]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_100 rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.446     0.446 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.719     1.165    clk_100_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_100_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.194 r  clk_100_IBUF_BUFG_inst/O
+                         net (fo=159, routed)         0.906     2.100    clk_100_IBUF_BUFG
+    SLICE_X108Y37        FDCE                                         r  led_reg[6]/C
+                         clock pessimism             -0.502     1.598    
+    SLICE_X108Y37        FDCE (Hold_fdce_C_D)         0.121     1.719    led_reg[6]
+  -------------------------------------------------------------------
+                         required time                         -1.719    
+                         arrival time                           2.022    
+  -------------------------------------------------------------------
+                         slack                                  0.304    
+
+
+
+

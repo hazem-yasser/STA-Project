@@ -1,0 +1,7 @@
+Design_2 simulation: RTL trace vs sw/iss.py   (2026-12-08 18:15)
+v1   dmem  test_all    120 cycles     44 trace lines  PASS
+v1   dmem  demo       3000 cycles   1558 trace lines  PASS
+v2   dmem  test_all    120 cycles     44 trace lines  PASS
+v2   dmem  demo       3000 cycles   1558 trace lines  PASS
+(v1.1 uses the same core and v1 dmem as v1; only top.v differs)
+ALL PASS: 0 mismatches

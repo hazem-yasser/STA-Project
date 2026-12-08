@@ -1,0 +1,31 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 00:25:04 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_high_fanout_nets -max_nets 10 -file cp3/div20/reports/high_fanout.rpt
+| Design       : top
+| Device       : xc7z020
+----------------------------------------------------------------------------------------------
+
+High Fan-out Nets Information
+
+1. Summary
+----------
+
++-----------------------------------------------------------------------------------------+--------+-------------+
+| Net Name                                                                                | Fanout | Driver Type |
++-----------------------------------------------------------------------------------------+--------+-------------+
+| u_cpu/u_imem/d_addr[8]                                                                  |    195 | LUT6        |
+| u_cpu/u_imem/pc_reg[6]                                                                  |    182 | LUT6        |
+| u_cpu/u_imem/pc_reg[4]                                                                  |    173 | LUT6        |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/U_XSDB_SLAVE/s_daddr_o[0]                         |    168 | FDRE        |
+| u_cpu/u_imem/d_addr[9]                                                                  |    163 | LUT6        |
+| dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD1/ctl_reg[0] |    162 | FDRE        |
+| u_ila_0/inst/ila_core_inst/u_ila_regs/U_XSDB_SLAVE/s_daddr_o[1]                         |    152 | FDRE        |
+| u_cpu/u_imem/d_addr[2]                                                                  |    141 | LUT6        |
+| u_cpu/u_imem/d_addr[3]                                                                  |    132 | LUT6        |
+| u_cpu/u_imem/d_addr[4]                                                                  |    132 | LUT6        |
++-----------------------------------------------------------------------------------------+--------+-------------+
+
+

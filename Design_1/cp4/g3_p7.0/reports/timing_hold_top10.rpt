@@ -1,0 +1,406 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Tue Dec  8 01:02:28 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_timing -delay_type min -max_paths 10 -nworst 1 -input_pins -file cp4/g3_p7.0/reports/timing_hold_top10.rpt
+| Design       : fir8
+| Device       : 7z020-clg484
+| Speed File   : -3  PRODUCTION 1.11 2014-09-11
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.216ns  (arrival time - required time)
+  Source:                 tap_reg[4][2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[5][2]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.307ns  (logic 0.141ns (45.868%)  route 0.166ns (54.132%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X28Y72         FDCE                                         r  tap_reg[4][2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X28Y72         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[4][2]/Q
+                         net (fo=3, routed)           0.166     0.718    tap_reg[4][2]
+    SLICE_X31Y71         FDCE                                         r  tap_reg[5][2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X31Y71         FDCE                                         r  tap_reg[5][2]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X31Y71         FDCE (Hold_fdce_C_D)         0.070     0.502    tap_reg[5][2]
+  -------------------------------------------------------------------
+                         required time                         -0.502    
+                         arrival time                           0.718    
+  -------------------------------------------------------------------
+                         slack                                  0.216    
+
+Slack (MET) :             0.262ns  (arrival time - required time)
+  Source:                 tap_reg[5][4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[6][4]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.354ns  (logic 0.141ns (39.863%)  route 0.213ns (60.137%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X29Y70         FDCE                                         r  tap_reg[5][4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X29Y70         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[5][4]/Q
+                         net (fo=14, routed)          0.213     0.764    tap_reg[5][4]
+    SLICE_X28Y67         FDCE                                         r  tap_reg[6][4]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X28Y67         FDCE                                         r  tap_reg[6][4]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X28Y67         FDCE (Hold_fdce_C_D)         0.070     0.502    tap_reg[6][4]
+  -------------------------------------------------------------------
+                         required time                         -0.502    
+                         arrival time                           0.764    
+  -------------------------------------------------------------------
+                         slack                                  0.262    
+
+Slack (MET) :             0.268ns  (arrival time - required time)
+  Source:                 tap_reg[3][1]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[4][1]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.342ns  (logic 0.141ns (41.221%)  route 0.201ns (58.779%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X29Y71         FDCE                                         r  tap_reg[3][1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X29Y71         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[3][1]/Q
+                         net (fo=15, routed)          0.201     0.753    tap_reg[3][1]
+    SLICE_X30Y73         FDCE                                         r  tap_reg[4][1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X30Y73         FDCE                                         r  tap_reg[4][1]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X30Y73         FDCE (Hold_fdce_C_D)         0.052     0.484    tap_reg[4][1]
+  -------------------------------------------------------------------
+                         required time                         -0.484    
+                         arrival time                           0.753    
+  -------------------------------------------------------------------
+                         slack                                  0.268    
+
+Slack (MET) :             0.276ns  (arrival time - required time)
+  Source:                 tap_reg[4][4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[5][4]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.363ns  (logic 0.141ns (38.824%)  route 0.222ns (61.176%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X29Y73         FDCE                                         r  tap_reg[4][4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X29Y73         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[4][4]/Q
+                         net (fo=17, routed)          0.222     0.774    tap_reg[4][4]
+    SLICE_X29Y70         FDCE                                         r  tap_reg[5][4]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X29Y70         FDCE                                         r  tap_reg[5][4]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X29Y70         FDCE (Hold_fdce_C_D)         0.066     0.498    tap_reg[5][4]
+  -------------------------------------------------------------------
+                         required time                         -0.498    
+                         arrival time                           0.774    
+  -------------------------------------------------------------------
+                         slack                                  0.276    
+
+Slack (MET) :             0.288ns  (arrival time - required time)
+  Source:                 tap_reg[3][4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[4][4]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.376ns  (logic 0.141ns (37.501%)  route 0.235ns (62.499%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X29Y72         FDCE                                         r  tap_reg[3][4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X29Y72         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[3][4]/Q
+                         net (fo=12, routed)          0.235     0.787    tap_reg[3][4]
+    SLICE_X29Y73         FDCE                                         r  tap_reg[4][4]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X29Y73         FDCE                                         r  tap_reg[4][4]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X29Y73         FDCE (Hold_fdce_C_D)         0.066     0.498    tap_reg[4][4]
+  -------------------------------------------------------------------
+                         required time                         -0.498    
+                         arrival time                           0.787    
+  -------------------------------------------------------------------
+                         slack                                  0.288    
+
+Slack (MET) :             0.289ns  (arrival time - required time)
+  Source:                 tap_reg[6][0]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[7][0]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.381ns  (logic 0.141ns (37.011%)  route 0.240ns (62.989%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X29Y65         FDCE                                         r  tap_reg[6][0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X29Y65         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[6][0]/Q
+                         net (fo=4, routed)           0.240     0.792    tap_reg[6][0]
+    SLICE_X27Y69         FDCE                                         r  tap_reg[7][0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X27Y69         FDCE                                         r  tap_reg[7][0]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X27Y69         FDCE (Hold_fdce_C_D)         0.070     0.502    tap_reg[7][0]
+  -------------------------------------------------------------------
+                         required time                         -0.502    
+                         arrival time                           0.792    
+  -------------------------------------------------------------------
+                         slack                                  0.289    
+
+Slack (MET) :             0.291ns  (arrival time - required time)
+  Source:                 tap_reg[4][1]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[5][1]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.379ns  (logic 0.164ns (43.273%)  route 0.215ns (56.727%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X30Y73         FDCE                                         r  tap_reg[4][1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X30Y73         FDCE (Prop_fdce_C_Q)         0.164     0.575 r  tap_reg[4][1]/Q
+                         net (fo=20, routed)          0.215     0.790    tap_reg[4][1]
+    SLICE_X28Y71         FDCE                                         r  tap_reg[5][1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X28Y71         FDCE                                         r  tap_reg[5][1]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X28Y71         FDCE (Hold_fdce_C_D)         0.066     0.498    tap_reg[5][1]
+  -------------------------------------------------------------------
+                         required time                         -0.498    
+                         arrival time                           0.790    
+  -------------------------------------------------------------------
+                         slack                                  0.291    
+
+Slack (MET) :             0.303ns  (arrival time - required time)
+  Source:                 tap_reg[6][1]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[7][1]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.390ns  (logic 0.141ns (36.141%)  route 0.249ns (63.859%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X28Y67         FDCE                                         r  tap_reg[6][1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X28Y67         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[6][1]/Q
+                         net (fo=7, routed)           0.249     0.801    tap_reg[6][1]
+    SLICE_X27Y69         FDCE                                         r  tap_reg[7][1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X27Y69         FDCE                                         r  tap_reg[7][1]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X27Y69         FDCE (Hold_fdce_C_D)         0.066     0.498    tap_reg[7][1]
+  -------------------------------------------------------------------
+                         required time                         -0.498    
+                         arrival time                           0.801    
+  -------------------------------------------------------------------
+                         slack                                  0.303    
+
+Slack (MET) :             0.307ns  (arrival time - required time)
+  Source:                 tap_reg[3][2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[4][2]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.400ns  (logic 0.141ns (35.220%)  route 0.259ns (64.780%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X28Y71         FDCE                                         r  tap_reg[3][2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X28Y71         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[3][2]/Q
+                         net (fo=16, routed)          0.259     0.811    tap_reg[3][2]
+    SLICE_X28Y72         FDCE                                         r  tap_reg[4][2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X28Y72         FDCE                                         r  tap_reg[4][2]/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X28Y72         FDCE (Hold_fdce_C_D)         0.072     0.504    tap_reg[4][2]
+  -------------------------------------------------------------------
+                         required time                         -0.504    
+                         arrival time                           0.811    
+  -------------------------------------------------------------------
+                         slack                                  0.307    
+
+Slack (MET) :             0.332ns  (arrival time - required time)
+  Source:                 tap_reg[5][4]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Destination:            tap_reg[6][4]_replica/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@3.500ns period=7.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.420ns  (logic 0.141ns (33.608%)  route 0.279ns (66.393%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.411     0.411    clk
+    SLICE_X29Y70         FDCE                                         r  tap_reg[5][4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X29Y70         FDCE (Prop_fdce_C_Q)         0.141     0.552 r  tap_reg[5][4]/Q
+                         net (fo=14, routed)          0.279     0.830    tap_reg[5][4]
+    SLICE_X31Y67         FDCE                                         r  tap_reg[6][4]_replica/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=129, unset)          0.432     0.432    clk
+    SLICE_X31Y67         FDCE                                         r  tap_reg[6][4]_replica/C
+                         clock pessimism              0.000     0.432    
+    SLICE_X31Y67         FDCE (Hold_fdce_C_D)         0.066     0.498    tap_reg[6][4]_replica
+  -------------------------------------------------------------------
+                         required time                         -0.498    
+                         arrival time                           0.830    
+  -------------------------------------------------------------------
+                         slack                                  0.332    
+
+
+
+

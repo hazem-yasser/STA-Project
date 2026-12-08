@@ -1,0 +1,77 @@
+#-----------------------------------------------------------
+# Vivado v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:47:09 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Tue Dec  8 01:13:19 2026
+# Process ID: 81520
+# Current directory: /home/ICer/Desktop/ITI_INTAKE47/STA_Project/Design_1
+# Command line: vivado -mode batch -nojournal -log logs/run_cp3_design_paths.log -source scripts/cp3_design_paths.tcl
+# Log file: /home/ICer/Desktop/ITI_INTAKE47/STA_Project/Design_1/logs/run_cp3_design_paths.log
+# Journal file: 
+#-----------------------------------------------------------
+source scripts/cp3_design_paths.tcl
+# open_checkpoint cp3/final/post_route.dcp
+Command: open_checkpoint cp3/final/post_route.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.26 . Memory (MB): peak = 1519.676 ; gain = 0.000 ; free physical = 6600 ; free virtual = 18932
+INFO: [Device 21-403] Loading part xc7z020clg484-1
+INFO: [Netlist 29-17] Analyzing 122 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2019.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF File: Time (s): cpu = 00:00:00.43 ; elapsed = 00:00:00.74 . Memory (MB): peak = 2296.266 ; gain = 5.938 ; free physical = 5774 ; free virtual = 18106
+Restored from archive | CPU: 0.740000 secs | Memory: 4.731133 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.43 ; elapsed = 00:00:00.74 . Memory (MB): peak = 2296.266 ; gain = 5.938 ; free physical = 5774 ; free virtual = 18106
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2296.266 ; gain = 0.000 ; free physical = 5774 ; free virtual = 18106
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 46 instances were transformed.
+  CFGLUT5 => CFGLUT5 (SRLC32E, SRL16E): 40 instances
+  RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 6 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2019.1 (64-bit) build 2552052
+open_checkpoint: Time (s): cpu = 00:00:18 ; elapsed = 00:00:23 . Memory (MB): peak = 2296.266 ; gain = 776.594 ; free physical = 5773 ; free virtual = 18106
+# set r cp3/final/reports
+# set fir    [get_cells -hier -filter {NAME =~ u_fir/* && IS_SEQUENTIAL}]
+# set design [get_cells -hier -filter {IS_SEQUENTIAL && NAME !~ dbg_hub* && NAME !~ u_ila_0*}]
+# report_timing -to $fir    -delay_type max -max_paths 5 -nworst 1 -input_pins -file $r/path_fir_setup.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 8 CPUs
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 5 -nworst 1 -delay_type max -sort_by slack.
+# report_timing -to $fir    -delay_type min -max_paths 5 -nworst 1 -input_pins -file $r/path_fir_hold.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 8 CPUs
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 5 -nworst 1 -delay_type min -sort_by slack.
+# report_timing -to $design -delay_type max -max_paths 10 -nworst 1 -input_pins -file $r/design_only_setup_top10.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 8 CPUs
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 10 -nworst 1 -delay_type max -sort_by slack.
+# report_timing -to $design -delay_type min -max_paths 10 -nworst 1 -input_pins -file $r/design_only_hold_top10.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 8 CPUs
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 10 -nworst 1 -delay_type min -sort_by slack.
+# report_utilization -hierarchical -file $r/utilization_hier.rpt
+# set fh [open cp3/final/design_paths.csv w]
+# puts $fh "scope,type,slack,datapath_ns,logic_ns,net_ns,levels,start,end"
+# foreach {scope cells} [list fir $fir design $design] {
+#     foreach t {max min} {
+#         set p [get_timing_paths -to $cells -delay_type $t -max_paths 1]
+#         set v {}
+#         foreach prop {SLACK DATAPATH_DELAY DATAPATH_LOGIC_DELAY DATAPATH_NET_DELAY LOGIC_LEVELS STARTPOINT_PIN ENDPOINT_PIN} {
+#             lappend v [get_property $prop $p]
+#         }
+#         puts $fh [join [concat $scope [expr {$t eq "max" ? "setup" : "hold"}] $v] ,]
+#     }
+# }
+# close $fh
+# puts "### DESIGN_PATHS done"
+### DESIGN_PATHS done
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 01:13:54 2026...

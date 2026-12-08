@@ -1,0 +1,30 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 00:19:44 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_clock_networks -file cp1/default/reports/clock_networks.rpt
+| Design       : top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+------------------------------------------------------------------------------------
+
+Clock Networks Report
+
+
+Constrained Clocks
+-------------------
+
+Clock clk_100 (100MHz)(endpoints: 155 clock, 0 nonclock)
+Port clk_100
+
+
+Unconstrained Clocks
+-------------------
+
+Clock btn_step (endpoints: 147 clock, 0 nonclock)
+Port btn_step
+
+Clock sw[7] (endpoints: 147 clock, 2 nonclock)
+Port sw[7]
+
