@@ -1,0 +1,5 @@
+class,slack,datapath_ns,logic_ns,net_ns,levels,start,end,launch_clk,capture_clk
+branch_jump,1.427,7.575,1.540,6.035,9,u_cpu/pc_reg[6]/C,u_cpu/pc_reg[30]/D,clk,clk
+store,1.465,7.082,1.475,5.607,7,u_cpu/pc_reg[6]/C,u_dmem/mem_reg_0_255_24_24/RAMS64E_A/WADR7,clk,clk
+load,0.241,8.502,1.906,6.596,11,u_cpu/pc_reg[6]/C,u_cpu/u_rf/rf_reg_r1_0_31_12_17/RAMC_D1/I,clk,clk
+writeback,0.241,8.502,1.906,6.596,11,u_cpu/pc_reg[6]/C,u_cpu/u_rf/rf_reg_r1_0_31_12_17/RAMC_D1/I,clk,clk

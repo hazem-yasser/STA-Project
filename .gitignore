@@ -10,8 +10,7 @@ hd_visual/
 # Keep the final bitstream + ILA probes out of git too (attach to a release instead)
 *.bit
 *.ltx
-# Simulation / CI scratch
-build/
+# Simulation scratch
 sim/work_*/
 xsim.dir/
 *.vvp
@@ -25,3 +24,9 @@ gui/
 
 # Planning notes: local only
 docs/STA_Project_Plan.md
+
+# Presentations: local only
+presentations/
+
+# Empty "run finished" markers from scripts/vm.sh
+logs/*.done

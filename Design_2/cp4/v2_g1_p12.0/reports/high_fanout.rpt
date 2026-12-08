@@ -1,0 +1,31 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 02:11:06 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_high_fanout_nets -max_nets 10 -file cp4/v2_g1_p12.0/reports/high_fanout.rpt
+| Design       : cpu_mem
+| Device       : xc7z020
+----------------------------------------------------------------------------------------------------
+
+High Fan-out Nets Information
+
+1. Summary
+----------
+
++-----------------------+--------+-------------+
+| Net Name              | Fanout | Driver Type |
++-----------------------+--------+-------------+
+| u_cpu/u_rf/d_addr[7]  |    194 | LUT6        |
+| u_cpu/u_alu/pc_reg[6] |    177 | LUT6        |
+| u_cpu/u_alu/pc_reg[4] |    163 | LUT6        |
+| u_cpu/u_rf/d_addr[8]  |    162 | LUT6        |
+| u_cpu/u_rf/d_addr[1]  |    130 | LUT6        |
+| u_cpu/u_rf/d_addr[2]  |    130 | LUT6        |
+| u_cpu/u_rf/d_addr[3]  |    130 | LUT6        |
+| u_cpu/u_rf/d_addr[4]  |    130 | LUT6        |
+| u_cpu/u_rf/d_addr[5]  |    130 | LUT6        |
+| u_cpu/u_rf/d_addr[6]  |    130 | LUT6        |
++-----------------------+--------+-------------+
+
+

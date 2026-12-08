@@ -1,0 +1,193 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 01:51:11 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_timing -to [get_cells -quiet led_reg*] -delay_type min -max_paths 3 -nworst 1 -input_pins -file cp3/div16/reports/path_led_hold.rpt
+| Design       : top
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.434ns  (arrival time - required time)
+  Source:                 u_clk/rst_sync_reg[1]/C
+                            (rising edge-triggered cell FDPE clocked by clk_cpu  {rise@0.000ns fall@8.000ns period=16.000ns})
+  Destination:            led_reg[1]/CLR
+                            (removal check against rising-edge clock clk_cpu  {rise@0.000ns fall@8.000ns period=16.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_cpu rise@0.000ns - clk_cpu rise@0.000ns)
+  Data Path Delay:        0.412ns  (logic 0.148ns (35.953%)  route 0.264ns (64.047%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.031ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.477ns
+    Source Clock Delay      (SCD):    1.933ns
+    Clock Pessimism Removal (CPR):    0.513ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.698    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     0.748 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.518     1.266    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     1.292 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.641     1.933    u_clk/CLK
+    SLICE_X112Y48        FDPE                                         r  u_clk/rst_sync_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X112Y48        FDPE (Prop_fdpe_C_Q)         0.148     2.081 f  u_clk/rst_sync_reg[1]/Q
+                         net (fo=69, routed)          0.264     2.344    rst
+    OLOGIC_X1Y48         FDCE                                         f  led_reg[1]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.446     0.446 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.926    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.053     0.979 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.564     1.543    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.572 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.905     2.477    clk
+    OLOGIC_X1Y48         FDCE                                         r  led_reg[1]/C
+                         clock pessimism             -0.513     1.964    
+    OLOGIC_X1Y48         FDCE (Remov_fdce_C_CLR)     -0.053     1.911    led_reg[1]
+  -------------------------------------------------------------------
+                         required time                         -1.911    
+                         arrival time                           2.344    
+  -------------------------------------------------------------------
+                         slack                                  0.434    
+
+Slack (MET) :             0.487ns  (arrival time - required time)
+  Source:                 u_clk/rst_sync_reg[1]/C
+                            (rising edge-triggered cell FDPE clocked by clk_cpu  {rise@0.000ns fall@8.000ns period=16.000ns})
+  Destination:            led_reg[6]/CLR
+                            (removal check against rising-edge clock clk_cpu  {rise@0.000ns fall@8.000ns period=16.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_cpu rise@0.000ns - clk_cpu rise@0.000ns)
+  Data Path Delay:        0.465ns  (logic 0.148ns (31.824%)  route 0.317ns (68.176%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.031ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.477ns
+    Source Clock Delay      (SCD):    1.933ns
+    Clock Pessimism Removal (CPR):    0.513ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.698    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     0.748 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.518     1.266    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     1.292 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.641     1.933    u_clk/CLK
+    SLICE_X112Y48        FDPE                                         r  u_clk/rst_sync_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X112Y48        FDPE (Prop_fdpe_C_Q)         0.148     2.081 f  u_clk/rst_sync_reg[1]/Q
+                         net (fo=69, routed)          0.317     2.398    rst
+    OLOGIC_X1Y49         FDCE                                         f  led_reg[6]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.446     0.446 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.926    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.053     0.979 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.564     1.543    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.572 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.905     2.477    clk
+    OLOGIC_X1Y49         FDCE                                         r  led_reg[6]/C
+                         clock pessimism             -0.513     1.964    
+    OLOGIC_X1Y49         FDCE (Remov_fdce_C_CLR)     -0.053     1.911    led_reg[6]
+  -------------------------------------------------------------------
+                         required time                         -1.911    
+                         arrival time                           2.398    
+  -------------------------------------------------------------------
+                         slack                                  0.487    
+
+Slack (MET) :             0.488ns  (arrival time - required time)
+  Source:                 u_clk/rst_sync_reg[1]/C
+                            (rising edge-triggered cell FDPE clocked by clk_cpu  {rise@0.000ns fall@8.000ns period=16.000ns})
+  Destination:            led_reg[3]/CLR
+                            (removal check against rising-edge clock clk_cpu  {rise@0.000ns fall@8.000ns period=16.000ns})
+  Path Group:             **async_default**
+  Path Type:              Removal (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_cpu rise@0.000ns - clk_cpu rise@0.000ns)
+  Data Path Delay:        0.466ns  (logic 0.148ns (31.792%)  route 0.318ns (68.208%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.031ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.477ns
+    Source Clock Delay      (SCD):    1.933ns
+    Clock Pessimism Removal (CPR):    0.513ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.258     0.258 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.698    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     0.748 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.518     1.266    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     1.292 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.641     1.933    u_clk/CLK
+    SLICE_X112Y48        FDPE                                         r  u_clk/rst_sync_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X112Y48        FDPE (Prop_fdpe_C_Q)         0.148     2.081 f  u_clk/rst_sync_reg[1]/Q
+                         net (fo=69, routed)          0.318     2.398    rst
+    OLOGIC_X1Y47         FDCE                                         f  led_reg[3]/CLR
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_cpu rise edge)    0.000     0.000 r  
+    Y9                                                0.000     0.000 r  clk_100 (IN)
+                         net (fo=0)                   0.000     0.000    clk_100
+    Y9                                                                r  clk_100_IBUF_inst/I
+    Y9                   IBUF (Prop_ibuf_I_O)         0.446     0.446 r  clk_100_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.926    u_clk/clk_100_IBUF
+    MMCME2_ADV_X0Y0                                                   r  u_clk/u_mmcm/CLKIN1
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.053     0.979 r  u_clk/u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.564     1.543    u_clk/clk_unbuf
+    BUFGCTRL_X0Y0                                                     r  u_clk/u_bufg/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.572 r  u_clk/u_bufg/O
+                         net (fo=2752, routed)        0.905     2.477    clk
+    OLOGIC_X1Y47         FDCE                                         r  led_reg[3]/C
+                         clock pessimism             -0.513     1.964    
+    OLOGIC_X1Y47         FDCE (Remov_fdce_C_CLR)     -0.053     1.911    led_reg[3]
+  -------------------------------------------------------------------
+                         required time                         -1.911    
+                         arrival time                           2.398    
+  -------------------------------------------------------------------
+                         slack                                  0.488    
+
+
+
+

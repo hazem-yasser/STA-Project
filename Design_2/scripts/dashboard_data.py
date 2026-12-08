@@ -37,7 +37,7 @@ def fnum(v):
 def req_of(run, cls):
     """requirement of an instruction-class path (half period for the v1 falling-edge BRAM)."""
     per = {"cp1/default": 10.0, "cp1/explore": 10.0, "cp1/explorepostroutephysopt": 10.0,
-           "cp2/cp2a": 10.0, "cp2/cp2b": 10.0, "cp3/div20": 20.0}[run]
+           "cp2/cp2a": 10.0, "cp2/cp2b": 10.0, "cp3/div20": 20.0, "cp3/div16": 16.0}[run]
     if run.startswith(("cp1", "cp2")) and cls in ("store", "load"):
         return per / 2
     return per
@@ -69,20 +69,27 @@ def class_rows(run, ver):
 
 
 def main():
-    c1, c3 = metrics("cp1/default"), metrics("cp3/div20")
-    w1, w3 = fnum(c1["WNS"]), fnum(c3["WNS"])
+    c1, c3, c16 = metrics("cp1/default"), metrics("cp3/div20"), metrics("cp3/div16")
+    w1, w3, w16 = fnum(c1["WNS"]), fnum(c3["WNS"]), fnum(c16["WNS"])
     # estimates (labelled): v1 is limited by half-cycle paths -> T >= 2*(T/2 - WNS)
     t1 = 2 * (5.0 - w1)
     t3 = 20.0 - w3
+    t16 = 16.0 - w16
+    # CPU-core sweep on the -1 part (measured): smallest period that passes
+    sweep = sorted((float(m.group(1)), fnum(metrics(f"cp4/v2_g1_p{m.group(1)}")["WNS"]))
+                   for d in (ROOT / "cp4").glob("v2_g1_p*") for m in [re.search(r"p([\d.]+)$", d.name)]
+                   if m and metrics(f"cp4/v2_g1_p{m.group(1)}"))
+    core_ok = min((p for p, w in sweep if w >= 0), default=None)
+    core_fail = max((p for p, w in sweep if w < 0 and (core_ok is None or p < core_ok)), default=None)
     data = {
-        "title": f"Single-cycle RISC-V: 100 MHz fails by {abs(w1):.1f} ns, the fixed CPU passes at 50 MHz with {w3:.1f} ns to spare",
+        "title": f"Single-cycle RISC-V: 100 MHz fails by {abs(w1):.1f} ns, the fixed CPU passes at 62.5 MHz with {w16:.1f} ns to spare",
         "kpis": [
             {"l": "CP1 · v1 · 100 MHz · WNS", "v": f"{w1:+.3f} ns", "c": "bad", "s": f"TNS {c1['TNS']} ns · {c1['setup_fail_ep']} failing endpoints"},
-            {"l": "CP3 · v2 · 50 MHz · WNS", "v": f"{w3:+.3f} ns", "c": "ok", "s": "all user constraints met"},
-            {"l": "CP3 · WHS / WPWS", "v": f"{fnum(c3['WHS']):+.3f} / {fnum(c3['WPWS']):+.3f}", "c": "ok", "s": "hold and pulse width clean"},
-            {"l": "Estimated Fmax (not yet run)", "v": f"{1000/t1:.0f} → {1000/t3:.0f} MHz", "c": "", "s": "v1 → v2, from the two measured runs"},
+            {"l": "CP3 · v2 · 62.5 MHz · WNS", "v": f"{w16:+.3f} ns", "c": "ok", "s": f"all user constraints met (50 MHz: {w3:+.3f} ns)"},
+            {"l": "CP3 62.5 MHz · WHS (hold)", "v": f"{fnum(c16['WHS']):+.3f} ns", "c": "ok", "s": f"pulse width WPWS {fnum(c16['WPWS']):+.3f} ns: both clean"},
+            {"l": "CPU core alone, -1 · Fmax", "v": f"≈ {1000/core_ok:.0f} MHz" if core_ok else "-", "c": "", "s": f"measured sweep: {core_fail} ns fails, {core_ok} ns passes (no ILA, no I/O)"},
         ],
-        "kpicap": "Every number is from metrics.csv of the run. The last tile is a calculated estimate, shown until the frequency sweep has run.",
+        "kpicap": "Every number is from metrics.csv of the run. The core Fmax tile is the shortest period that passed in the CP4a sweep (steps of 0.5 ns).",
         "dp": {
             "v1": "v1: the data BRAM is clocked on the falling edge, so each load/store is cut into two half-period (5 ns) paths. Worst: PC to BRAM address, 9.014 ns against 5 ns.",
             "v2": "v2: the data memory is LUTRAM with an asynchronous read, so the whole instruction (worst: the load, 15.165 ns) gets the full 20 ns period.",
@@ -107,6 +114,13 @@ def main():
         ("CP3 50 MHz", "cp3/div20", "v2, MMCM / 20, ILA + bitstream"),
         ("CP4a -1 10 ns", "cp4/v2_g1_p10.0", "v2 CPU + data memory alone (out of context), speed grade -1"),
         ("CP4a -3 10 ns", "cp4/v2_g3_p10.0", "v2 CPU + data memory alone (out of context), speed grade -3"),
+        ("CP3 62.5 MHz", "cp3/div16", "v2, MMCM / 16, ILA + bitstream"),
+        ("CP4a -1 11 ns", "cp4/v2_g1_p11.0", "v2 core sweep, speed grade -1"),
+        ("CP4a -1 11.5 ns", "cp4/v2_g1_p11.5", "v2 core sweep, speed grade -1"),
+        ("CP4a -1 12 ns", "cp4/v2_g1_p12.0", "v2 core sweep, speed grade -1"),
+        ("CP4a -3 9 ns", "cp4/v2_g3_p9.0", "v2 core sweep, speed grade -3"),
+        ("CP4a v1 -1 10 ns", "cp4/v1_g1_p10.0", "v1 core (falling-edge BRAM) + data memory, speed grade -1"),
+        ("CP4a v1 -3 10 ns", "cp4/v1_g3_p10.0", "v1 core (falling-edge BRAM) + data memory, speed grade -3"),
     ]
     for name, d, what in runs:
         m = metrics(d)
@@ -114,13 +128,13 @@ def main():
             data["runs"].append([name, what, "measured", f"{fnum(m['WNS']):+.3f}",
                                  f"WHS {m['WHS']} · {m['setup_fail_ep']} failing EP · crit {m['crit_datapath_ns']} ns"])
         else:
-            data["runs"].append([name, what, "scheduled", "", "not run yet"])
+            data["runs"].append([name, what, "not run", "", "no metrics.csv"])
     data["runs"] += [
         ["v1 Fmax", "from CP1: T ≥ 2 × (5 − WNS) because of half-cycle paths", "estimate", f"{1000/t1:.1f} MHz", f"T ≥ {t1:.2f} ns"],
-        ["v2 Fmax", "from CP3: T ≥ 20 − WNS", "estimate", f"{1000/t3:.1f} MHz", f"T ≥ {t3:.2f} ns, includes the ILA"],
-        ["v2 core Fmax (-1)", "from CP4a -1: T ≥ 10 − WNS, CPU + memory only, no ILA / I/O", "estimate", f"{1000/(10-fnum(metrics('cp4/v2_g1_p10.0')['WNS'])):.1f} MHz" if metrics('cp4/v2_g1_p10.0') else "", "upper bound for the full board design"],
-        ["CP3 next step", "MMCM / 16 = 62.5 MHz (16 ns)", "scheduled", "", "highest legal setting below the estimate"],
-        ["CP4b", "100 MHz clock, CPU enabled every 2nd cycle + set_multicycle_path -setup 2 -hold 1", "scheduled", "", "the legal 'XDC way' to give the CPU 20 ns"],
+        ["v2 Fmax", "from CP3 at 62.5 MHz: T ≥ 16 − WNS", "estimate", f"{1000/t16:.1f} MHz", f"T ≥ {t16:.2f} ns, includes the ILA; from 50 MHz the same formula gave {1000/t3:.1f} MHz"],
+        ["v2 core Fmax (-1)", "from the CP4a sweep: shortest period that passed", "sweep", f"{1000/core_ok:.1f} MHz" if core_ok else "", f"{core_fail} ns fails, {core_ok} ns passes; the estimate from 10 ns alone ({10-fnum(metrics('cp4/v2_g1_p10.0')['WNS']):.2f} ns) was slightly optimistic"],
+        ["CP3 / 15", "MMCM / 15 = 66.7 MHz (15 ns)", "not run", "", f"estimate says {15-t16:+.2f} ns of margin: too close to call without a run"],
+        ["CP4b", "100 MHz clock, CPU enabled every 2nd cycle + set_multicycle_path -setup 2 -hold 1", "not run", "", "not implemented yet: the legal 'XDC way' to give the CPU 20 ns"],
     ]
     # same table into REPORT.md, between <!--RUNS--> markers
     md = ["| Run | What | Status | WNS / Fmax | Notes |", "|---|---|---|---|---|"]

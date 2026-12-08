@@ -1,0 +1,34 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 01:55:03 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_utilization -hierarchical -file cp4/v2_g1_p11.0/reports/utilization_hier.rpt
+| Design       : cpu_mem
+| Device       : 7z020clg484-1
+| Design State : Fully Placed
+-----------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------+----------+------------+------------+---------+------+-----+--------+--------+--------------+
+|   Instance  |  Module  | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
++-------------+----------+------------+------------+---------+------+-----+--------+--------+--------------+
+| cpu_mem     |    (top) |        854 |        678 |     176 |    0 |  32 |      0 |      0 |            0 |
+|   u_cpu     | cpu_core |        726 |        678 |      48 |    0 |  32 |      0 |      0 |            0 |
+|     (u_cpu) | cpu_core |         39 |         39 |       0 |    0 |  32 |      0 |      0 |            0 |
+|     u_alu   |      alu |         11 |         11 |       0 |    0 |   0 |      0 |      0 |            0 |
+|     u_imem  |     imem |         26 |         26 |       0 |    0 |   0 |      0 |      0 |            0 |
+|     u_rf    |  regfile |        650 |        602 |      48 |    0 |   0 |      0 |      0 |            0 |
+|   u_dmem    |     dmem |        128 |          0 |     128 |    0 |   0 |      0 |      0 |            0 |
++-------------+----------+------------+------------+---------+------+-----+--------+--------+--------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

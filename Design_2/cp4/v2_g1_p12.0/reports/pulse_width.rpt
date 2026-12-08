@@ -1,0 +1,23 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Wed Dec  9 02:11:01 2026
+| Host         : IC_EDA running 64-bit CentOS Linux release 7.9.2009 (Core)
+| Command      : report_pulse_width -file cp4/v2_g1_p12.0/reports/pulse_width.rpt
+| Design       : cpu_mem
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.11 2014-09-11
+------------------------------------------------------------------------------------
+
+Pulse Width Report
+
+Clock Name:         clk
+Waveform(ns):       { 0.000 6.000 }
+Period(ns):         12.000
+Sources:            { clk }
+
+Check Type        Corner  Lib Pin     Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
+Min Period        n/a     FDCE/C      n/a            1.000         12.000      11.000     SLICE_X29Y36  u_cpu/pc_reg[0]/C
+Low Pulse Width   Fast    RAMD32/CLK  n/a            1.250         6.000       4.750      SLICE_X32Y43  u_cpu/u_rf/rf_reg_r1_0_31_12_17/RAMA/CLK
+High Pulse Width  Slow    RAMD32/CLK  n/a            1.250         6.000       4.750      SLICE_X32Y43  u_cpu/u_rf/rf_reg_r1_0_31_12_17/RAMA/CLK
+
