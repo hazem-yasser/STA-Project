@@ -22,3 +22,6 @@ webtalk*
 ._*
 # Vivado GUI projects (docs/VIVADO_GUI_GUIDE.md): local only
 gui/
+
+# Planning notes: local only
+docs/STA_Project_Plan.md

@@ -1,12 +1,12 @@
 # Member 4: Checkpoint 4 (speed grade) and integration lead
 
 **Slide:** 8:00–10:00. Answer the instructor's question "when would just buying a faster FPGA have worked?", then close the talk.
-**Your files:** `cp4/`, `scripts/flow.tcl`, `scripts/reports.tcl`, `scripts/cfg.tcl`, `scripts/vm.sh`, `sim/`, `ci/`, `.github/`.
+**Your files:** `cp4/`, `scripts/flow.tcl`, `scripts/reports.tcl`, `scripts/cfg.tcl`, `scripts/vm.sh`, `sim/`.
 **Rules:** [00_TEAM_RULES.md](00_TEAM_RULES.md). You also own the merge order and the final freeze.
 
 ## Goal (two jobs)
 1. **CP4 experiment:** implement the **unpipelined** v1 filter alone (out-of-context, no pins) on the `-1` (ZedBoard) and `-3` speed grades over a sweep of clock periods. Find the period P\* where `-1` fails but `-3` passes, and show that 200 MHz (5 ns) fails on **both**. Conclusion: a faster chip only helps when the shortfall is within the speed-grade margin; ours at 200 MHz was not, so pipelining was required.
-2. **Integration:** keep the scripts and CI working for everyone, merge in order (Member 1 → 2 → 3 → 4), and re-run the whole chain from a clean clone before the presentation.
+2. **Integration:** keep the scripts working for everyone, merge in order (Member 1 → 2 → 3 → 4), and re-run the whole chain from a clean clone before the presentation.
 
 ## Steps: CP4
 1. Read `scripts/cfg.tcl` (the `cp4` case). It uses `rtl/v1/fir8.v` only, the `ExplorePostRoutePhysOpt` strategy, and `create_clock` on the `clk` port.
@@ -30,12 +30,12 @@
 5. Fill `DATA.cp4` in `docs/STA_Dashboard.html` and the CP4 section of `docs/REPORT.md`.
 
 ## Steps: integration
-- **Branch protection:** turn it on for `main` on GitHub, requiring the `rtl-ci` check to pass.
+- **Branch protection:** turn it on for `main` on GitHub, requiring one review.
 - **Review every PR against 00_TEAM_RULES.md:** frozen names, `metrics.csv` committed, no `.dcp` or `.bit` in git.
-- **After each merge, run CI locally and check that the run's committed numbers match the report:**
+- **After each merge, run the simulation check and check that the run's committed numbers match the report:**
 
   ```bash
-  bash ci/run_ci.sh
+  bash sim/run_sim.sh   # on the VM: Vivado xsim, pipelined v2 must equal v1 delayed 3 cycles
   ```
 
 - **Final freeze:** from a clean clone, run `cp1 Default`, `cp2a`, `cp2b`, `cp3`. Any difference from the committed numbers must be explained (Vivado is deterministic for the same inputs and version). Then tag the release `v1.0-presentation` and attach `top.bit` and `top.ltx` to it.
@@ -61,7 +61,7 @@ Reference values from `cp4/g<grade>_p<period>/metrics.csv` (all runs: ExplorePos
 2. Why run CP4 out-of-context and only on the filter, not on the whole board design?
 3. Why does the 5 ns result fail on both grades? Read the logic delay alone.
 4. In what kind of situation would upgrading the FPGA be the right engineering answer?
-5. What does CI check, and what can it **not** check? (No timing: STA needs Vivado and the real part.)
+5. What does `sim/run_sim.sh` check, and what can it **not** check? (No timing: STA needs Vivado and the real part.)
 
 ## Done when
-The sweep table is complete with P\* found, the dashboard and report CP4 sections are filled, CI is green on `main`, the clean-clone re-run matches, and the release is tagged.
+The sweep table is complete with P\* found, the dashboard and report CP4 sections are filled, `sim/run_sim.sh` passes, the clean-clone re-run matches, and the release is tagged.

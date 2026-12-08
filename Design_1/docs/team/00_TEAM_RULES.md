@@ -7,7 +7,7 @@ A complete reference implementation already exists for every part (RTL, XDC, scr
 | Choice | What it means | What you must still do |
 |---|---|---|
 | **A. Adopt the reference** | Use the files in the repo as they are. | Read your part until you can answer every question in your plan's "Can you explain it?" list without notes. Re-run your checkpoint once yourself and check that your numbers match `metrics.csv`. |
-| **B. Rebuild your part** | Write your own RTL/XDC/scripts for your part. | Keep every rule below. Your version must pass CI and must reproduce (or beat) the reference numbers in your plan. Open a PR; it replaces the reference only after review. |
+| **B. Rebuild your part** | Write your own RTL/XDC/scripts for your part. | Keep every rule below. Your version must pass `sim/run_sim.sh` and must reproduce (or beat) the reference numbers in your plan. Open a PR; it replaces the reference only after review. |
 
 Mixing is fine: for example, rebuild the XDC but adopt the RTL.
 
@@ -18,7 +18,7 @@ Mixing is fine: for example, rebuild the XDC but adopt the RTL.
 | Member 1 | Checkpoint 1: architecture, baseline failure, strategy sweep | 0:00–2:30 | `rtl/v1/*`, `rtl/common/*`, `xdc/board.xdc`, `xdc/cp1.xdc`, `cp1/` |
 | Member 2 | Checkpoint 2: constraints (generated clock, multicycle + hold trap, I/O, clock groups) | 2:30–5:00 | `rtl/v1_1/*`, `xdc/cp2a.xdc`, `xdc/cp2b.xdc`, `scripts/hold_trap.tcl`, `cp2/` |
 | Member 3 | Checkpoint 3: RTL fixes (pipeline, reset bridge, synchronisers), ILA, ZedBoard demo | 5:00–8:00 | `rtl/v2/*`, `xdc/cp3.xdc`, `scripts/ila.tcl`, `cp3/` |
-| Member 4 | Checkpoint 4: speed-grade experiment; repo, CI and integration lead | 8:00–10:00 | `cp4/`, `scripts/flow.tcl`, `scripts/reports.tcl`, `scripts/cfg.tcl`, `scripts/vm.sh`, `sim/`, `ci/`, `.github/` |
+| Member 4 | Checkpoint 4: speed-grade experiment; repo and integration lead | 8:00–10:00 | `cp4/`, `scripts/flow.tcl`, `scripts/reports.tcl`, `scripts/cfg.tcl`, `scripts/vm.sh`, `sim/` |
 
 Shared and edited only through a PR that all four approve: `README.md`, `docs/REPORT.md`, `docs/STA_Dashboard.html`.
 
@@ -38,19 +38,19 @@ Shared and edited only through a PR that all four approve: `README.md`, `docs/RE
    | `u_led` | `led_bar` | `clk, rst, acc[31:0] -> led[7:0]` |
 
 4. **Register names used by constraints are frozen:** `u_led/div_reg` (v1 counter clock), `u_meter/x_reg`, `u_meter/acc_reg`, `u_meter/ce4`, `u_clk/rst_sync`, `u_led/led`. Renaming one means updating the XDC in the same PR.
-5. **Functional behaviour is frozen:** the filter coefficients and the `/64` scaling stay as they are. `fir8` latency is 2 cycles in v1 and 5 cycles in v2 (input register to output). CI checks both against a golden model, so any change to the maths fails CI.
+5. **Functional behaviour is frozen:** the filter coefficients and the `/64` scaling stay as they are. `fir8` latency is 2 cycles in v1 and 5 cycles in v2 (input register to output). `sim/run_sim.sh` compares v1 and v2 cycle by cycle, so any change to the maths fails it.
 6. **Reset style:** control registers use an asynchronous active-high reset `rst`. Pure datapath registers in the v2 pipeline have **no reset**, so they can map into DSP48 registers.
 7. **Numbers in slides come only from files:** `cpN/*/metrics.csv` or a named `.rpt` file. No numbers from memory, and no screenshots of runs that aren't in the repo.
 
 ## Git workflow
 
-- `main` is protected: change it only through a PR with a green CI run.
+- `main` is protected: change it only through a reviewed PR.
 - One branch per member: `cp1-<name>`, `cp2-<name>`, `cp3-<name>`, `cp4-<name>`.
 - Touch only the files you own. If you need a change in someone else's file, ask them or open a small PR they review.
-- Run CI locally before pushing:
+- After an RTL change to the filter, run the simulation check before pushing:
 
   ```bash
-  bash ci/run_ci.sh
+  bash sim/run_sim.sh   # on the VM: Vivado xsim, pipelined v2 must equal v1 delayed 3 cycles
   ```
 
 - After any RTL or XDC change, re-run **your** checkpoint on VM 1 and commit the new `reports/` and `metrics.csv`, never `.dcp` or `.bit` files (they are in `.gitignore`).
@@ -60,10 +60,10 @@ Shared and edited only through a PR that all four approve: `README.md`, `docs/RE
 
 1. Member 1 merges first: the v1 baseline everyone builds on.
 2. Member 2 merges: `cp2a.xdc` and `cp2b.xdc` must still find every cell (`report_exceptions` shows no "ignored" constraints).
-3. Member 3 merges: v2 must pass CI (the golden model with latency 5) and CP3 must close timing (WNS, WHS, WPWS ≥ 0).
+3. Member 3 merges: v2 must pass `sim/run_sim.sh` (v2 = v1 delayed 3 cycles) and CP3 must close timing (WNS, WHS, WPWS ≥ 0).
 4. Member 4 merges CP4 and runs the full chain once (`cp1`, `cp2a`, `cp2b`, `cp3`) from a clean clone, then freezes `main` for the presentation.
 
-**Done for the team means:** CI is green on `main`, all four `metrics.csv` files are committed, the report and dashboard numbers match them, the screenshots from `docs/screenshots/README.md` are taken, and the bitstream ran on the ZedBoard once with the ILA capture saved.
+**Done for the team means:** `sim/run_sim.sh` passes, all four `metrics.csv` files are committed, the report and dashboard numbers match them, the screenshots from `docs/screenshots/README.md` are taken, and the bitstream ran on the ZedBoard once with the ILA capture saved.
 
 ## Presentation rules
 

@@ -27,10 +27,10 @@ RTL v2 + `cp3.xdc` must close **100%** on xc7z020clg484-1 (WNS, WHS, WPWS ≥ 0,
    diff rtl/v1/top.v rtl/v2/top.v
    ```
 
-2. Run CI locally. The golden-model test proves the pipelined filter computes the same values, 3 cycles later:
+2. Run the simulation check on the VM. It proves the pipelined filter computes the same values, 3 cycles later:
 
    ```bash
-   bash ci/run_ci.sh
+   bash sim/run_sim.sh   # on the VM: Vivado xsim, pipelined v2 must equal v1 delayed 3 cycles
    ```
 
 3. Run CP3 on VM 1. It takes about 8 minutes because it also inserts the ILA and writes the bitstream:
@@ -71,16 +71,16 @@ RTL v2 + `cp3.xdc` must close **100%** on xc7z020clg484-1 (WNS, WHS, WPWS ≥ 0,
   - `LUTAR-1` / `DPIR-1`: reset-tree style warnings.
 
 ## If you choose to rebuild (choice B)
-- The filter must keep the interface and the maths. CI checks your `fir8` against the golden model with **LAT = 5**. A different pipeline depth means changing `LAT` in `ci/run_ci.sh` in the same PR, and telling everyone the latency changed.
+- The filter must keep the interface and the maths. `sim/run_sim.sh` expects v2 to equal v1 delayed by **3 cycles** (latency 5 vs 2). A different pipeline depth means changing that delay in `sim/run_sim.sh` in the same PR, and telling everyone the latency changed.
 - Datapath pipeline registers have no reset (so they can live in DSP48 registers). Control registers keep the async reset from the bridge.
 - Keep `(* mark_debug = "true" *)` on `sample` and `y` in `top.v`, or `scripts/ila.tcl` finds no probes.
 
 ## Can you explain it? (answer without notes)
-1. What does pipelining cost (latency) and what does it keep (throughput)? How many cycles, and how does CI prove the values are unchanged?
+1. What does pipelining cost (latency) and what does it keep (throughput)? How many cycles, and how does `sim/run_sim.sh` prove the values are unchanged?
 2. Why did attempt 1 still fail, and why did the DSP attribute fix it? What is Logic Levels telling you?
 3. Reset bridge: why is assertion allowed to be asynchronous but release must be synchronous? Which paths does the `set_false_path` lines in `cp3.xdc` remove, and which stay timed?
 4. Why is a 2-flip-flop synchroniser enough for the switches, and why would it be wrong for a multi-bit counter?
 5. Why does the ILA appear in `report_cdc` and as the worst setup path? Does it change the design's own timing?
 
 ## Done when
-`cp3/final/metrics.csv` shows all slacks ≥ 0, CI is green, the bitstream ran on the board, the ILA captures and board photo are in `docs/screenshots/`, and your report section is filled.
+`cp3/final/metrics.csv` shows all slacks ≥ 0, `sim/run_sim.sh` passes, the bitstream ran on the board, the ILA captures and board photo are in `docs/screenshots/`, and your report section is filled.

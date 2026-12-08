@@ -1,7 +1,5 @@
 # ZedBoard Signal Filter: an STA closure project
 
-<!-- After pushing to GitHub, add the CI badge: ![rtl-ci](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg) -->
-
 A small FPGA design for the ZedBoard (Zynq-7020, **xc7z020clg484-1**, Vivado **2019.1**), built to show six classic static timing analysis problems and how each one is found and fixed, across four checkpoints.
 
 The board makes a noisy test signal (a triangle wave plus LFSR noise), smooths it with an 8-tap FIR filter, measures its power every 4th cycle, and shows the level on the 8 LEDs. The switches choose the filter type and the noise amount, BTND is reset, and an ILA shows the noisy and filtered waves live.
@@ -47,8 +45,7 @@ Design_1/
 │   └── v2/         top, clk_rst (reset bridge), fir8 (pipelined, DSP), led_bar, in_sync
 ├── xdc/            board.xdc (pins + board clock, every run) and ONE file per checkpoint: cp1.xdc, cp2a.xdc, cp2b.xdc, cp3.xdc
 ├── scripts/        cfg.tcl (every run), flow.tcl, reports.tcl, ila.tcl, hold_trap.tcl, cp3_design_paths.tcl, cp4_sweep.sh, vm.sh (Mac → VM)
-├── sim/            Vivado xsim check (run_sim.sh), CI testbenches (ci/), Xilinx primitive stand-ins (models/)
-├── ci/run_ci.sh    iverilog + vvp + yosys checks (also run by GitHub Actions)
+├── sim/            Vivado xsim check (run_sim.sh: pipelined v2 FIR = v1 delayed 3 cycles), Xilinx primitive stand-ins (models/)
 ├── cp1/ cp2/ cp3/ cp4/   one folder per run: metrics.csv + reports/*.rpt
 ├── logs/           Vivado batch logs of every run
 ├── gui/            (not in git) your own Vivado GUI projects, see docs/VIVADO_GUI_GUIDE.md
@@ -99,20 +96,6 @@ On any machine with Vivado 2019.1, a run is:
 
 ```bash
 vivado -mode batch -source scripts/cfg.tcl -tclargs cp3
-```
-
-## Continuous integration
-
-GitHub Actions (`.github/workflows/ci.yml`) runs only **iverilog + vvp + yosys** on every push and pull request:
-
-- **Filter checks:** v1 and pipelined v2 `fir8` are each compared against a golden model, in all three filter modes (latency 2 and 5).
-- **Top-level smoke tests:** v1, v1.1 and v2 each go through reset and must show a running, valid LED bar.
-- **Synthesis check:** Yosys synthesises all three RTL versions (`hierarchy -check`, `check -assert`).
-
-CI catches broken RTL and broken maths, not timing. Timing needs Vivado and the real part. Run the same checks locally:
-
-```bash
-bash ci/run_ci.sh
 ```
 
 ## Board demo

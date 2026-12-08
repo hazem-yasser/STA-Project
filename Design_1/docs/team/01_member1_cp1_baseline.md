@@ -10,10 +10,10 @@ Deliver RTL v1: the full design with problems 1 to 6 built in on purpose. Constr
 ## Steps
 1. Read `rtl/common/sig_gen.v`, `rtl/v1/fir8.v`, `rtl/common/level_meter.v`, `rtl/v1/led_bar.v`, `rtl/v1/clk_rst.v` and `rtl/v1/top.v`. Draw the block diagram yourself once.
 2. Check the pins in `xdc/board.xdc` against the ZedBoard board file (Vivado `data/boards/board_files/zed/1.3/part0_pins.xml`).
-3. Run CI locally:
+3. Run the simulation check (on the VM):
 
    ```bash
-   bash ci/run_ci.sh
+   bash sim/run_sim.sh   # on the VM: Vivado xsim, pipelined v2 must equal v1 delayed 3 cycles
    ```
 
 4. Push the sources to VM 1:
@@ -56,7 +56,7 @@ Deliver RTL v1: the full design with problems 1 to 6 built in on purpose. Constr
 - The filter's **logic delay alone is above 5 ns** in every strategy, so no placement or routing can fix it.
 
 ## If you choose to rebuild (choice B)
-- Keep the module, port and instance names in the rules file. CI checks v1 `fir8` against the golden model with latency 2.
+- Keep the module, port and instance names in the rules file. `sim/run_sim.sh` uses v1 `fir8` as the reference, so keep its latency at 2.
 - Your WNS must still be clearly negative on the filter path. `check_timing` must still show the counter clock as `no_clock`. The meter path must still fail at 5 ns, so Member 2 has something to fix.
 
 ## Your slide must show
@@ -73,4 +73,4 @@ Deliver RTL v1: the full design with problems 1 to 6 built in on purpose. Constr
 5. What is the difference between WNS and TNS? What do the 45 failing endpoints count?
 
 ## Done when
-CI is green, the three `metrics.csv` files are committed, your report section and screenshots are in, and you have rehearsed your slide in under 2.5 minutes.
+The three `metrics.csv` files are committed, your report section and screenshots are in, and you have rehearsed your slide in under 2.5 minutes.
