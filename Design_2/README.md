@@ -1,9 +1,8 @@
 # Design_2: Single-Cycle RISC-V on the ZedBoard (STA project)
 
 A small RV32I-subset CPU (31 instructions) that finishes every instruction in **one clock cycle**,
-built with six timing problems planted on purpose and then fixed checkpoint by checkpoint, like Design_1.
+whose first version (v1) had six timing problems, fixed checkpoint by checkpoint, like Design_1.
 
-- **Plan:** [`docs/PLAN.md`](docs/PLAN.md). The fast track was done first; the full runs come later.
 - **Results:** [`docs/REPORT.md`](docs/REPORT.md) and [`docs/STA_Dashboard.html`](docs/STA_Dashboard.html)
 - **No CI/CD on purpose.** Verification is a local simulation against a Python reference model.
 
